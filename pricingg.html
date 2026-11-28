@@ -432,7 +432,6 @@ body::before {
 #directPhoneCanvas { display:block; max-width:100%; height:auto; background:white; margin:12px auto 0; }
 .payment-crypto .crypto-pay-action { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; text-align:center; box-sizing:border-box; padding:10px; border:1px solid #8979c7; border-radius:8px; margin:6px 0 0; color:#fff; background:#322851; font:inherit; text-decoration:none; cursor:pointer; }
 .crypto-pay-action img { flex:none; border-radius:5px; }
-#directRecipientAddress { overflow-wrap:anywhere; }
 .crypto-qr-caption { text-align:center; margin:8px 0; }
 .payment-crypto .crypto-text-button,.crypto-invoice a { display:inline-block; width:auto; margin:4px 0 0 10px; padding:4px 0; background:none; border:0; color:#e7dbff; font:inherit; font-size:.78rem; text-decoration:underline; cursor:pointer; }
 .crypto-history { margin-top:10px; color:#eee9ff; font-size:.84rem; }
@@ -960,16 +959,13 @@ body::before {
             <strong id="directOrderAmount" dir="ltr"></strong>
             <span id="directExpires"></span>
           </div>
-          <div id="directPayerProof" hidden>
-            <label for="directWalletProvider">محفظة الإرسال</label>
-            <select id="directWalletProvider" aria-label="محفظة الإرسال"></select>
-            <button id="directVerifyPayer" class="crypto-pay-action" type="button">تحقّق من محفظة الإرسال</button>
-            <p class="crypto-qr-caption">يُطلب توقيع رسالة للتحقق من المحفظة دون تحويل أو رسوم.</p>
-          </div>
           <div id="directPhantomPay" hidden>
-            <canvas id="directPhoneCanvas" aria-label="رمز عنوان محفظة الاستلام على Solana" hidden></canvas>
-            <p id="directRecipientAddress" class="crypto-qr-caption" dir="ltr"></p>
-            <p class="crypto-qr-caption">امسح عنوان الاستلام من شاشة الإرسال، واختر العملة على شبكة Solana وأدخل المبلغ أعلاه. أرسل من المحفظة التي تحقّقت منها.</p>
+            <a id="directPhantomLink" class="crypto-pay-action" hidden>
+              <img src="phantom-wallet.svg" width="24" height="24" alt="">
+              <span>افتح محفظتك <bdi>Phantom</bdi></span>
+            </a>
+            <canvas id="directPhoneCanvas" aria-label="رمز عنوان الاستلام على Solana" hidden></canvas>
+            <p class="crypto-qr-caption">امسح عنوان الاستلام من شاشة الإرسال، ثم أدخل المبلغ أعلاه على شبكة Solana. بعد التحويل عبر الرمز، أرسل رقم الفاتورة ومعرّف المعاملة إلى <a href="https://wa.me/212603074384" target="_blank" rel="noopener noreferrer">الدعم</a> لمراجعة الدفع وتفعيل الخطة.</p>
           </div>
           <a id="directTxLink" target="_blank" rel="noopener noreferrer" hidden>عرض المعاملة على الشبكة</a>
           <button id="directReset" class="crypto-text-button" type="button">العودة إلى اختيار العملة</button>
@@ -1148,7 +1144,7 @@ body::before {
 </footer>
 
 <script src="config.js"></script>
-<script src="phantom-solana-pay.js?v=9"></script>
+<script src="phantom-solana-pay.js?v=10"></script>
 <script src="pricing-2.js?v=direct-wallet-2"></script>
 
 <script src="pricing-events.js"></script>
