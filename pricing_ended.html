@@ -928,10 +928,12 @@ body::before {
             <span id="directExpires"></span>
           </div>
           <div id="directPhantomPay" hidden>
-            <button id="directWalletConnect" class="crypto-pay-action" type="button">اتصل بمحفظتك عبر WalletConnect</button>
-            <canvas id="directPhoneCanvas" aria-label="رمز اتصال WalletConnect" hidden></canvas>
-            <p id="directWalletConnectHint" class="crypto-qr-caption" hidden></p>
-            <a id="directTrustWalletLink" class="crypto-pay-action" hidden>افتح Trust Wallet</a>
+            <a id="directPhantomLink" class="crypto-pay-action" hidden>
+              <img src="phantom-wallet.svg" width="24" height="24" alt="">
+              <span>افتح صفحة الدفع</span>
+            </a>
+            <canvas id="directPhoneCanvas" aria-label="رمز فتح صفحة دفع LIKETWIN" hidden></canvas>
+            <p class="crypto-qr-caption">امسح الرمز بكاميرا الهاتف لفتح صفحة الدفع، ثم افتح Phantom منها.</p>
           </div>
           <a id="directTxLink" target="_blank" rel="noopener noreferrer" hidden>عرض المعاملة على الشبكة</a>
           <button id="directReset" class="crypto-text-button" type="button">العودة إلى اختيار العملة</button>
@@ -1110,7 +1112,7 @@ body::before {
 </footer>
 
 <script src="config.js"></script>
-<script src="phantom-solana-pay.js?v=11"></script>
+<script src="phantom-solana-pay.js?v=12"></script>
 <script src="pricing_ended-2.js?v=direct-wallet-2"></script>
 
 <script src="pricing_ended-events.js"></script>
