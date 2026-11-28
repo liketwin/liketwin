@@ -1,15 +1,17 @@
 (() => {
-    function publicSolanaPayUrl(url) {
-        const prefix = "solana:https://api.liketwin.com/api/payments/direct/solana-pay/";
-        if (typeof url !== "string" || !url.startsWith(prefix)) return null;
-        const reference = url.slice(prefix.length);
-        if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(reference)) return null;
-        return "solana:https://liketwin.com/solana-pay/" + reference;
+    const merchantWallet = "CYt9PoohiV12oGmr3XAQMz4psBRbanegu8Ewg5jPQkHa";
+    const solanaSignature = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
+
+    function getInjectedWallets() {
+        return [
+            ["Trust Wallet", window.trustwallet?.solana],
+            ["Phantom", window.phantom?.solana],
+            ["Solflare", window.solflare?.solana || window.solflare],
+            ["Backpack", window.backpack?.solana || window.backpack],
+        ].filter(([, provider]) => typeof provider?.connect === "function" &&
+            typeof provider.signMessage === "function");
     }
 
-    const solanaSignature = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
-    const mobile = /Android|iPad|iPhone|iPod/i.test(navigator.userAgent) ||
-        (/Mac/i.test(navigator.platform) && navigator.maxTouchPoints > 1);
     const statuses = {waiting:"بانتظار الدفع", completed:"تم تأكيد الدفع وتفعيل الخطة", expired:"انتهت صلاحية الفاتورة"};
     const explorers = {
         solana:"https://explorer.solana.com/tx/", bsc:"https://bscscan.com/tx/",
@@ -26,7 +28,13 @@
         const invoice = el("directInvoice");
         const qr = el("directPhoneCanvas");
         const choices = el("directPhantomPay");
-        const app = el("directPhantomLink");
+        const proof = el("directPayerProof");
+        const providers = el("directWalletProvider");
+        const verifyPayer = el("directVerifyPayer");
+        const recipientAddress = el("directRecipientAddress");
+        const wallets = getInjectedWallets();
+        wallets.forEach(([name], index) => providers.add(new Option(name, String(index))));
+        providers.hidden = wallets.length === 0;
         const history = el("directPrevious");
         const message = el("solanaStatus");
         let configured = {};
@@ -97,7 +105,8 @@
             history.disabled = busy;
             if (!order) {
                 choices.hidden = true;
-                app.removeAttribute("href");
+                proof.hidden = true;
+                qr.hidden = true;
                 return;
             }
 
@@ -116,27 +125,26 @@
             tx.hidden = !signature || !explorers[order.network];
             if (!tx.hidden) tx.href = explorers[order.network] + encodeURIComponent(signature);
 
-            const url = publicSolanaPayUrl(order.solana_pay_url);
-            const canPay = order.state === "waiting" && !attempt && typeof url === "string" &&
-                url.startsWith("solana:") && Date.parse(order.expires_at) > Date.now();
-            choices.hidden = !canPay;
-            app.hidden = !mobile;
-            if (canPay && mobile) app.href = url;
-            else app.removeAttribute("href");
-            if (canPay && qrUrl !== url) {
-                qrUrl = url;
-                qr.hidden = true;
-                void import("./invoice-qr.js").then(({drawQr}) => {
-                    if (qrUrl !== url || publicSolanaPayUrl(order?.solana_pay_url) !== url) return;
-                    drawQr(qr, url);
-                    qr.hidden = false;
-                }).catch(() => {
-                    if (qrUrl === url) {
-                        qrUrl = "";
-                        message.textContent = "تعذّر عرض رمز QR. أعد فتح الفاتورة للمحاولة مجددًا.";
-                    }
-                });
-            }
+            const canPay = order.state === "waiting" && !attempt &&
+                Date.parse(order.expires_at) > Date.now() && order.wallet === merchantWallet &&
+                order.network === "solana";
+            choices.hidden = !canPay || !order.verified_payer;
+            proof.hidden = !canPay || Boolean(order.verified_payer);
+            verifyPayer.disabled = busy;
+            qr.hidden = choices.hidden || qrUrl !== merchantWallet;
+            if (choices.hidden) return;
+            recipientAddress.textContent = merchantWallet;
+            if (qrUrl === merchantWallet) return;
+
+            const id = order.id;
+            void import("./invoice-qr.js").then(({drawQr}) => {
+                if (order?.id !== id || choices.hidden || qrUrl === merchantWallet) return;
+                drawQr(qr, merchantWallet);
+                qrUrl = merchantWallet;
+                qr.hidden = false;
+            }).catch(() => {
+                if (order?.id === id) message.textContent = "تعذّر عرض الرمز. يمكنك نسخ عنوان الاستلام أعلاه.";
+            });
         }
 
         async function refreshHistory() {
@@ -194,7 +202,9 @@
                 const state = order?.state;
                 const value = await request("/orders/" + id);
                 if (version !== revision) return;
-                order = value;
+                if (!(order?.verified_payer && value.state === "waiting" && !value.verified_payer)) {
+                    order = value;
+                }
                 render();
                 if (state !== "completed" && value.state === "completed") {
                     message.textContent = "";
@@ -239,8 +249,7 @@
                     rememberAttempt(value.id, signature);
                     void verifyAttempt(value.id);
                 } else {
-                    message.textContent = value.state === "waiting" && !publicSolanaPayUrl(value.solana_pay_url)
-                        ? "تتابع هذه الصفحة حالة دفعتك السابقة." : "";
+                    message.textContent = "";
                 }
                 if (data) void refreshHistory();
             } catch (error) {
@@ -259,10 +268,40 @@
         });
         start.addEventListener("click", () => void changeOrder("/orders", {plan_id:getPlan(), asset:select.value, invoice_version:3}));
         recheck.addEventListener("click", () => void checkAssets());
-        app.addEventListener("click", event => {
-            if (!app.hasAttribute("href") || order?.state !== "waiting" || attempt ||
-                Date.parse(order.expires_at) <= Date.now()) {
-                event.preventDefault();
+        verifyPayer.addEventListener("click", async () => {
+            if (busy || proof.hidden) return;
+            const provider = wallets[Number(providers.value)]?.[1];
+            if (!provider) {
+                message.textContent = "افتح هذه الفاتورة في متصفح محفظة يدعم توقيع رسائل Solana، أو استخدم إضافة محفظتك.";
+                return;
+            }
+            const id = order.id;
+            const version = revision;
+            busy = true;
+            render();
+            try {
+                const connection = await provider.connect();
+                const account = (connection?.publicKey || provider.publicKey)?.toString();
+                if (!account) throw new Error("لم ترجع المحفظة عنوان الإرسال.");
+                if (version !== revision) return;
+                const path = "/orders/" + id + "/payer-";
+                const challenge = await request(path + "challenge", {account});
+                if (version !== revision) return;
+                const result = await provider.signMessage(new TextEncoder().encode(challenge.message), "utf8");
+                const bytes = result?.signature || result;
+                if (!(bytes instanceof Uint8Array) || bytes.length !== 64) {
+                    throw new Error("لم ترجع المحفظة توقيعًا صالحًا.");
+                }
+                if (version !== revision) return;
+                const verified = await request(path + "proof", {account, signature:btoa(String.fromCharCode(...bytes))});
+                if (version !== revision || order?.state === "completed") return;
+                order = verified;
+                message.textContent = "";
+            } catch (error) {
+                if (version === revision) message.textContent = error.message || "تعذّر التحقق من المحفظة.";
+            } finally {
+                busy = false;
+                render();
             }
         });
         el("directReset").addEventListener("click", () => {
@@ -288,7 +327,7 @@
 
         try {
             const config = await request("/config");
-            if (config.checkout_revision !== "phantom-solana-v1") return;
+            if (config.solana_qr_mode !== "verified-payer-address-v1") return;
             configured = config.assets || {};
             section.hidden = false;
             if (Object.keys(configured).length) await checkAssets();
