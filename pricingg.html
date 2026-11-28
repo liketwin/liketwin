@@ -960,12 +960,10 @@ body::before {
             <span id="directExpires"></span>
           </div>
           <div id="directPhantomPay" hidden>
-            <a id="directPhantomLink" class="crypto-pay-action" hidden>
-              <img src="phantom-wallet.svg" width="24" height="24" alt="">
-              <span>افتح محفظتك <bdi>Phantom</bdi></span>
-            </a>
-            <canvas id="directPhoneCanvas" aria-label="رمز عنوان الاستلام على Solana" hidden></canvas>
-            <p class="crypto-qr-caption">امسح عنوان الاستلام من شاشة الإرسال، ثم أدخل المبلغ أعلاه على شبكة Solana. بعد التحويل عبر الرمز، أرسل رقم الفاتورة ومعرّف المعاملة إلى <a href="https://wa.me/212603074384" target="_blank" rel="noopener noreferrer">الدعم</a> لمراجعة الدفع وتفعيل الخطة.</p>
+            <button id="directWalletConnect" class="crypto-pay-action" type="button">اتصل بمحفظتك عبر WalletConnect</button>
+            <canvas id="directPhoneCanvas" aria-label="رمز اتصال WalletConnect" hidden></canvas>
+            <p id="directWalletConnectHint" class="crypto-qr-caption" hidden></p>
+            <a id="directTrustWalletLink" class="crypto-pay-action" hidden>افتح Trust Wallet</a>
           </div>
           <a id="directTxLink" target="_blank" rel="noopener noreferrer" hidden>عرض المعاملة على الشبكة</a>
           <button id="directReset" class="crypto-text-button" type="button">العودة إلى اختيار العملة</button>
@@ -1144,7 +1142,7 @@ body::before {
 </footer>
 
 <script src="config.js"></script>
-<script src="phantom-solana-pay.js?v=10"></script>
+<script src="phantom-solana-pay.js?v=11"></script>
 <script src="pricing-2.js?v=direct-wallet-2"></script>
 
 <script src="pricing-events.js"></script>
