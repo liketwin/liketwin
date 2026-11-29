@@ -429,6 +429,7 @@ body::before {
 .crypto-invoice-amount { margin:8px 0; }
 #directOrderAmount { color:#fff; font-size:1.22rem; overflow-wrap:anywhere; }
 #directExpires { color:#d7c9fb; font-size:.75rem; }
+#nowAddress { overflow-wrap:anywhere; user-select:all; }
 #directPhoneCanvas { display:block; max-width:100%; height:auto; background:white; margin:12px auto 0; }
 .payment-crypto .crypto-pay-action { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; text-align:center; box-sizing:border-box; padding:10px; border:1px solid #8979c7; border-radius:8px; margin:6px 0 0; color:#fff; background:#322851; font:inherit; text-decoration:none; cursor:pointer; }
 .crypto-pay-action img { flex:none; border-radius:5px; }
@@ -908,41 +909,33 @@ body::before {
         <div class="paypal-error" id="paypalError" role="alert"></div>
         <div class="paypal-success" id="paypalSuccess" role="status">تم الدفع وتفعيل خطتك بنجاح.</div>
       </div>
-      <section class="payment-alternative payment-crypto" id="solanaCheckout" aria-labelledby="solanaTitle" hidden>
-        <h3 id="solanaTitle">الدفع عبر Phantom</h3>
-        <p>Solana · SOL / USDC / USDT</p>
-        <div class="crypto-selects" id="directNewInvoice">
-          <label for="directAsset">العملة</label>
-          <select id="directAsset"><option value="">اختر العملة</option></select>
-          <button id="directStart" class="paypal-card-submit" type="button" disabled>إنشاء فاتورة</button>
+      <section class="payment-alternative payment-crypto" id="nowInlineCheckout" aria-labelledby="nowInlineTitle" hidden>
+        <h3 id="nowInlineTitle">الدفع بالعملات الرقمية</h3>
+        <p id="nowSandbox" role="status" hidden>وضع الاختبار. لا ترسل أموالًا حقيقية.</p>
+        <div class="crypto-selects">
+          <label for="nowAsset">العملة والشبكة</label>
+          <select id="nowAsset"><option value="">اختر العملة والشبكة</option></select>
+          <button id="nowStart" class="paypal-card-submit" type="button" disabled>إنشاء طلب دفع</button>
         </div>
-        <p id="directUnavailable" role="status" hidden></p>
-        <button id="directRecheck" class="crypto-text-button" type="button" hidden>إعادة فحص العملات</button>
-        <div class="crypto-invoice" id="directInvoice" hidden>
+        <div id="nowInvoice" class="crypto-invoice" hidden>
           <div class="crypto-invoice-top">
-            <span>رقم الفاتورة <bdi id="directOrderNumber"></bdi></span>
-            <strong id="directInvoiceState" role="status"></strong>
+            <span>رقم الطلب <bdi id="nowNumber"></bdi></span>
+            <strong id="nowState" role="status"></strong>
           </div>
-          <div class="crypto-invoice-amount">
-            <strong id="directOrderAmount" dir="ltr"></strong>
-            <span id="directExpires"></span>
+          <div id="nowInstructions" hidden>
+            <p><strong id="nowAmount" dir="ltr"></strong> · <bdi id="nowNetwork"></bdi></p>
+            <p>اختر الشبكة الموضحة في محفظتك وأرسل المبلغ المحدد إلى هذا العنوان.</p>
+            <p id="nowAddress" dir="ltr"></p>
+            <button id="nowCopy" class="crypto-text-button" type="button">نسخ العنوان</button>
+            <canvas id="directPhoneCanvas" aria-label="رمز عنوان الإيداع" hidden></canvas>
+            <p id="nowExpires" class="crypto-qr-caption"></p>
           </div>
-          <div id="directPhantomPay" hidden>
-            <a id="directPhantomLink" class="crypto-pay-action" hidden>
-              <img src="phantom-wallet.svg" width="24" height="24" alt="">
-              <span>افتح صفحة الدفع</span>
-            </a>
-            <canvas id="directPhoneCanvas" aria-label="رمز فتح صفحة دفع LIKETWIN" hidden></canvas>
-            <p class="crypto-qr-caption">امسح الرمز بكاميرا الهاتف لفتح صفحة الدفع، ثم افتح Phantom منها.</p>
-          </div>
-          <a id="directTxLink" target="_blank" rel="noopener noreferrer" hidden>عرض المعاملة على الشبكة</a>
-          <button id="directReset" class="crypto-text-button" type="button">العودة إلى اختيار العملة</button>
         </div>
-        <p id="solanaStatus" role="status"></p>
-        <details id="directHistory" class="crypto-history" hidden>
-          <summary>فواتيري</summary>
-          <label class="crypto-history-label" for="directPrevious">اختر الفاتورة</label>
-          <select id="directPrevious"></select>
+        <p id="nowStatus" role="status"></p>
+        <details class="crypto-history" id="nowHistory" hidden>
+          <summary>طلباتي السابقة</summary>
+          <label class="crypto-history-label" for="nowPrevious">اختر طلبًا</label>
+          <select id="nowPrevious"></select>
         </details>
       </section>
       <section class="payment-alternative" aria-labelledby="manualPaymentTitle">
@@ -1112,7 +1105,7 @@ body::before {
 </footer>
 
 <script src="config.js"></script>
-<script src="phantom-solana-pay.js?v=12"></script>
+<script src="nowpayments-inline.js?v=1"></script>
 <script src="pricing_ended-2.js?v=direct-wallet-2"></script>
 
 <script src="pricing_ended-events.js"></script>
