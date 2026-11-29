@@ -8,6 +8,14 @@
         review:"الدفعة بحاجة إلى مراجعة",
     };
 
+    function solanaPayValue(value) {
+        if (value?.asset !== "sol" || value.network !== "Solana" ||
+            typeof value.address !== "string" || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value.address) ||
+            typeof value.amount !== "string" || !/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,9})?$/.test(value.amount) ||
+            Number(value.amount) <= 0) return "";
+        return "solana:" + value.address + "?amount=" + value.amount;
+    }
+
     window.setupDirectCheckout = async ({userId, getPlan, onComplete}) => {
         const el = id => document.getElementById(id);
         const section = el("nowInlineCheckout");
@@ -18,11 +26,13 @@
         const status = el("nowStatus");
         const previous = el("nowPrevious");
         const canvas = el("directPhoneCanvas");
+        const qrToggle = el("nowToggleQr");
         let order = null;
         let busy = false;
         let generation = 0;
         let timer;
-        let qrAddress = "";
+        let renderedQr = "";
+        let rawAddressQr = false;
         let selectedPlan = getPlan();
 
         async function request(path, data) {
@@ -45,7 +55,11 @@
             const instructions = el("nowInstructions");
             const payable = order?.state === "waiting" && order.address && Date.parse(order.expires_at) > Date.now();
             instructions.hidden = !payable;
-            canvas.hidden = !payable || qrAddress !== order.address;
+            const solanaPay = payable ? solanaPayValue(order) : "";
+            const qrValue = payable ? (!rawAddressQr && solanaPay ? solanaPay : order.address) : "";
+            qrToggle.hidden = !solanaPay;
+            qrToggle.textContent = rawAddressQr ? "عرض رمز العنوان والمبلغ" : "عرض رمز العنوان فقط";
+            canvas.hidden = !payable || renderedQr !== qrValue;
             if (!order) return;
 
             el("nowNumber").textContent = order.id.slice(10, 22).toUpperCase();
@@ -57,14 +71,19 @@
             el("nowExpires").textContent = "المبلغ صالح حتى " + new Date(order.expires_at).toLocaleTimeString("ar", {
                 hour:"2-digit", minute:"2-digit",
             });
-            const address = order.address;
-            if (qrAddress !== address) void import("./invoice-qr.js").then(({drawQr}) => {
-                if (instructions.hidden || order?.address !== address || qrAddress === address) return;
-                drawQr(canvas, address);
-                qrAddress = address;
+            const currentOrder = order;
+            const currentMode = rawAddressQr;
+            if (renderedQr !== qrValue) void import("./invoice-qr.js").then(({drawQr}) => {
+                if (order !== currentOrder || rawAddressQr !== currentMode ||
+                    instructions.hidden || Date.parse(currentOrder.expires_at) <= Date.now() ||
+                    renderedQr === qrValue) return;
+                drawQr(canvas, qrValue);
+                renderedQr = qrValue;
                 canvas.hidden = false;
             }).catch(() => {
-                if (order?.address === address) status.textContent = "تعذّر عرض الرمز. يمكنك نسخ العنوان.";
+                if (order === currentOrder && rawAddressQr === currentMode) {
+                    status.textContent = "تعذّر عرض الرمز. يمكنك نسخ العنوان.";
+                }
             });
         }
 
@@ -90,6 +109,7 @@
             clearTimeout(timer);
             generation++;
             order = null;
+            rawAddressQr = false;
             remember(null);
             render();
         }
@@ -135,6 +155,11 @@
             }
         }
 
+        qrToggle.addEventListener("click", () => {
+            if (qrToggle.hidden || !order || Date.parse(order.expires_at) <= Date.now()) return;
+            rawAddressQr = !rawAddressQr;
+            render();
+        });
         el("nowCopy").addEventListener("click", async () => {
             if (!order?.address || el("nowInstructions").hidden) return;
             try {
