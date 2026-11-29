@@ -214,15 +214,25 @@ function updateSubscribeButton(user) {
     } catch (e) {}
 }
 
+let scanAccount = null;
+let accountCheckVersion = 0;
+
 async function checkUserStatus() {
+    const version = ++accountCheckVersion;
     const html = document.documentElement;
+    let unauthenticated = false;
     try {
         const res = await fetch(`${CONFIG.API}/get_user_info`, {
             credentials: "include",
+            cache: "no-store",
+            signal: AbortSignal.timeout(10000),
             headers: authHeaders()
         });
+        unauthenticated = res.status === 401;
         const data = await res.json();
-        if (data.status === "ok" && data.user) {
+        if (version !== accountCheckVersion) return false;
+        if (res.ok && data.status === "ok" && typeof data.user?.user_id === "string" && data.user.user_id) {
+            setScanAccount(data.user.user_id);
             html.classList.remove("auth-out");
             html.classList.add("auth-in");
             try {
@@ -240,13 +250,16 @@ async function checkUserStatus() {
             if (!fileInput.files || !fileInput.files[0]) {
                 document.getElementById("fileNameLabel").textContent = window.idleLabel;
             }
-            return;
+            return true;
         }
     } catch (e) {}
+    if (version !== accountCheckVersion) return false;
+    setScanAccount(null, unauthenticated);
+    if (unauthenticated) clearScanState();
     html.classList.remove("auth-in");
     html.classList.add("auth-out");
     try {
-        localStorage.setItem("lt_auth", "out");
+        if (unauthenticated) localStorage.setItem("lt_auth", "out");
     } catch (e) {}
     updateSubscribeButton(null);
     html.classList.remove("upload-ready");
@@ -254,6 +267,7 @@ async function checkUserStatus() {
     try {
         localStorage.setItem("lt_upload", "locked");
     } catch (e) {}
+    return true;
 }
 
 const BUSY_MESSAGE = "يوجد ضغط حاليًا على الخدمة، حاول لاحقًا من فضلك.";
@@ -262,6 +276,7 @@ let jobPollTimer = null;
 let jobPollGeneration = 0;
 let jobPollFailures = 0;
 let lastSubmittedFile = null;
+let activeUploadId = null;
 
 function stopJobPolling() {
     jobPollGeneration += 1;
@@ -384,7 +399,8 @@ async function swDeleteUploadState(id) {
     }).catch(() => {});
 }
 
-let swReadyPromise = "serviceWorker" in navigator ? navigator.serviceWorker.register("/sw.js").then(() => navigator.serviceWorker.ready).catch(err => {
+const scanWorkerPath = "/sw.js?v=account-security-1";
+let swReadyPromise = "serviceWorker" in navigator ? navigator.serviceWorker.register(scanWorkerPath).then(() => navigator.serviceWorker.ready).catch(err => {
     console.warn("[SW] تعذر تسجيل Service Worker، سيُستخدم الرفع المباشر كحل بديل:", err);
     return null;
 }) : Promise.resolve(null);
@@ -455,6 +471,10 @@ function handleUploadResult(data) {
     }
     setBusy(false);
     if (data.status === "processing" && data.job_id) {
+        if (!scanAccount || data.account_id !== scanAccount) {
+            showRetryableError("تعذر تأكيد حساب المقارنة. حدّث الصفحة ثم أعد المحاولة.");
+            return;
+        }
         persistLoadingState(data.job_id);
         startJobPolling(data.job_id);
         return;
@@ -564,16 +584,38 @@ const SCAN_STATE_KEY = "lt_scan";
 
 const SCAN_MAX_AGE_MS = 60 * 60 * 1e3;
 
-function saveScanState(obj) {
+function setScanAccount(account, announce = true) {
+    if (scanAccount && scanAccount !== account) {
+        const state = loadScanState();
+        if (state?.uploadId && navigator.serviceWorker?.controller) {
+            navigator.serviceWorker.controller.postMessage({type: "cancel-upload", uploadId: state.uploadId});
+            void swDeleteUploadState(state.uploadId);
+        }
+        resetToUpload();
+    }
+    scanAccount = account;
+    if (!announce) return;
     try {
-        sessionStorage.setItem(SCAN_STATE_KEY, JSON.stringify(obj));
+        if (account) localStorage.setItem("lt_scan_account", account);
+        else localStorage.removeItem("lt_scan_account");
+    } catch (e) {}
+}
+
+function saveScanState(obj) {
+    if (!scanAccount) return;
+    try {
+        sessionStorage.setItem(SCAN_STATE_KEY, JSON.stringify({...obj, account: scanAccount}));
     } catch (e) {}
 }
 
 function loadScanState() {
     try {
+        if (!scanAccount) return null;
         const raw = sessionStorage.getItem(SCAN_STATE_KEY);
-        return raw ? JSON.parse(raw) : null;
+        const state = raw ? JSON.parse(raw) : null;
+        if (!state || state.account === scanAccount) return state;
+        clearScanState();
+        return null;
     } catch (e) {
         return null;
     }
@@ -1068,12 +1110,14 @@ document.addEventListener("ended", function(e) {
 }, true);
 
 async function runAnalysis(file) {
-    if (!file || busy) return;
+    if (!file || busy || !scanAccount) return;
+    const account = scanAccount;
     lastSubmittedFile = file;
     document.querySelector("#vLoad p").textContent = "جاري رفع الصوت وإرسال المقارنة...";
     setBusy(true);
     view("load");
     const uploadId = window.crypto && crypto.randomUUID ? crypto.randomUUID() : "u_" + Date.now() + "_" + Math.random().toString(36).slice(2);
+    activeUploadId = uploadId;
     saveScanState({
         v: "uploading",
         ts: Date.now(),
@@ -1082,22 +1126,25 @@ async function runAnalysis(file) {
     const swReady = await Promise.race([
         swReadyPromise, new Promise(resolve => setTimeout(() => resolve(null), 3000))
     ]);
-    if (!busy) return;
-    if (swReady && navigator.serviceWorker.controller) {
-        navigator.serviceWorker.controller.postMessage({
+    if (!busy || account !== scanAccount || activeUploadId !== uploadId) return;
+    const worker = navigator.serviceWorker?.controller;
+    if (swReady && loadScanState()?.uploadId === uploadId &&
+        worker?.scriptURL === new URL(scanWorkerPath, location.origin).href) {
+        worker.postMessage({
             type: "start-upload",
             uploadId: uploadId,
             apiBase: CONFIG.API,
-            file: file
+            account,
+            file
         });
         startUploadStatusPolling(uploadId);
         return;
     }
     clearScanState();
-    await runAnalysisDirect(file);
+    await runAnalysisDirect(file, account);
 }
 
-async function runAnalysisDirect(file) {
+async function runAnalysisDirect(file, account) {
     const uploadController = new AbortController;
     ctrl = uploadController;
     const fd = new FormData;
@@ -1108,10 +1155,12 @@ async function runAnalysisDirect(file) {
             body: fd,
             signal: uploadController.signal,
             credentials: "include",
-            headers: authHeaders()
+            headers: {"X-LikeTwin-Account": account}
         });
         const data = await readApiResponse(res);
-        if (ctrl === uploadController && !uploadController.signal.aborted) handleUploadResult(data);
+        if (ctrl === uploadController && !uploadController.signal.aborted && scanAccount === account) {
+            handleUploadResult(data);
+        }
     } catch (e) {
         if (ctrl !== uploadController) return;
         if (e.name !== "AbortError") {
@@ -1138,6 +1187,34 @@ document.getElementById("btnGo").onclick = () => {
     };
 })();
 
-checkUserStatus();
+let scanStateRestored = false;
+const privateResultElements = [document.getElementById("vRes"), document.getElementById("shareModal")];
 
-restoreScanState();
+function hidePrivateResults() {
+    for (const element of privateResultElements) element.style.visibility = "hidden";
+}
+
+async function revalidateScanSession() {
+    hidePrivateResults();
+    if (!await checkUserStatus()) return;
+    if (scanAccount && !scanStateRestored) {
+        scanStateRestored = true;
+        restoreScanState();
+    }
+    for (const element of privateResultElements) element.style.visibility = "";
+}
+
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) hidePrivateResults();
+    else void revalidateScanSession();
+});
+window.addEventListener("pagehide", hidePrivateResults);
+window.addEventListener("pageshow", event => {
+    if (event.persisted) void revalidateScanSession();
+});
+window.addEventListener("storage", event => {
+    if (event.key === "lt_auth" || event.key === "lt_scan_account") {
+        void revalidateScanSession();
+    }
+});
+void revalidateScanSession();

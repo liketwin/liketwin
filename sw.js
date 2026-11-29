@@ -57,25 +57,23 @@ self.addEventListener("activate", event => {
     event.waitUntil(self.clients.claim());
 });
 
-async function notifyClients(msg) {
+async function notifyClient(clientId, msg) {
     try {
-        const list = await self.clients.matchAll({
-            includeUncontrolled: true
-        });
-        list.forEach(c => c.postMessage(msg));
+        const client = await self.clients.get(clientId);
+        client?.postMessage(msg);
     } catch (e) {}
 }
 
 const activeControllers = new Map;
 
-async function doUpload(uploadId, apiBase, file) {
+async function doUpload(uploadId, apiBase, file, account, clientId) {
     const ctrl = new AbortController;
     activeControllers.set(uploadId, ctrl);
     try {
         await saveUploadState(uploadId, {status: "uploading"});
         const fd = new FormData;
         fd.append("file", file);
-        const headers = {};
+        const headers = account ? {"X-LikeTwin-Account": account} : {};
         const res = await fetch(`${apiBase}/compare_audio`, {
             method: "POST",
             body: fd,
@@ -94,7 +92,7 @@ async function doUpload(uploadId, apiBase, file) {
             status: "done",
             data: data
         });
-        await notifyClients({
+        await notifyClient(clientId, {
             type: "upload-complete",
             uploadId: uploadId,
             data: data
@@ -107,7 +105,7 @@ async function doUpload(uploadId, apiBase, file) {
                 status: "error",
                 error: String(err && err.message || err)
             });
-            await notifyClients({
+            await notifyClient(clientId, {
                 type: "upload-error",
                 uploadId: uploadId,
                 error: String(err && err.message || err)
@@ -122,19 +120,19 @@ self.addEventListener("message", event => {
     const msg = event.data;
     if (!msg || !msg.type || !event.source || new URL(event.source.url).origin !== self.location.origin) return;
     if (msg.type === "start-upload") {
-        const {uploadId, apiBase, file} = msg;
-        if (!event.source || new URL(event.source.url).origin !== self.location.origin) return;
+        const {uploadId, apiBase, file, account} = msg;
+        if (account !== undefined && (typeof account !== "string" || account.length > 64)) return;
         if (apiBase !== CONFIG.API || typeof uploadId !== "string" || uploadId.length > 100 || !(file instanceof Blob) || file.size > 20 * 1024 * 1024) return;
         if (activeControllers.has(uploadId)) return;
         if (activeControllers.size >= 2) {
             event.waitUntil((async () => {
                 const data = {status: 'error', message: 'هناك رفع جارٍ، حاول بعد قليل'};
                 await saveUploadState(uploadId, {status: 'done', data});
-                await notifyClients({type: 'upload-complete', uploadId, data});
+                await notifyClient(event.source.id, {type: 'upload-complete', uploadId, data});
             })());
             return;
         }
-        event.waitUntil(doUpload(uploadId, apiBase, file));
+        event.waitUntil(doUpload(uploadId, apiBase, file, account, event.source.id));
         return;
     }
     if (msg.type === "cancel-upload") {

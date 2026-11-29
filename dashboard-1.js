@@ -251,7 +251,7 @@ async function handleLogout() {
         credentials: "include"
     });
     if (!response.ok) { alert("تعذر تسجيل الخروج، حاول مجددًا"); return; }
-    for (const key of ['lt_auth', 'lt_sub', 'lt_upload']) localStorage.removeItem(key);
+    for (const key of ['lt_auth', 'lt_sub', 'lt_upload', 'lt_scan_account']) localStorage.removeItem(key);
     for (const key of ['lt_bearer', 'lt_scan']) sessionStorage.removeItem(key);
     indexedDB.deleteDatabase('liketwin-sw');
     window.location.href = "/";
