@@ -22,7 +22,7 @@ const PLAN_DATA = {
     },
     advanced: {
         label: "المتقدم",
-        comparisons: 600,
+        comparisons: 500,
         cls: "plan-advanced"
     }
 };

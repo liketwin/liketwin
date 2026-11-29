@@ -14,8 +14,8 @@ const PLAN_DISPLAY = {
     },
     advanced: {
         label: "المتقدم",
-        price: 40,
-        comparisons: 600,
+        price: 35,
+        comparisons: 500,
         cls: "advanced"
     }
 };
