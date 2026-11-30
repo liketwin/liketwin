@@ -3,7 +3,7 @@
     const states = {
         waiting:"بانتظار الدفع", partial:"دفعة جزئية", confirming:"جارٍ تأكيد التحويل",
         confirmed:"تأكد التحويل على الشبكة", sending:"جارٍ تسوية الدفعة",
-        completed:"تم تأكيد الدفع وتفعيل الخطة", quote_expired:"انتهت صلاحية المبلغ المعروض",
+        quote_expired:"انتهت صلاحية المبلغ المعروض",
         expired:"انتهت صلاحية الطلب", failed:"تعذرت معالجة الدفعة", refunded:"تم رد الدفعة",
         review:"الدفعة بحاجة إلى مراجعة",
     };
@@ -57,15 +57,17 @@
         const walletButtons = el("nowWalletButtons");
         const solanaWallet = el("nowOpenSolanaWallet");
         const trustWallet = el("nowOpenTrustWallet");
-        const copyAddress = el("nowCopy");
-        const copyAddressLabel = copyAddress.textContent;
+        const copyButtons = [
+            {button: el("nowCopy"), field: "address", error: "يمكنك تحديد العنوان ونسخه يدويًا."},
+            {button: el("nowCopyAmount"), field: "amount", error: "يمكنك نسخ المبلغ الظاهر يدويًا."},
+        ];
         let sandbox = false;
         let order = null;
         let busy = false;
         let generation = 0;
         let timer;
         let renderedQr = "";
-        let drawQr, loadQr, copyAddressTimer;
+        let drawQr, loadQr;
         let rawAddressQr = false;
         let selectedPlan = getPlan();
 
@@ -92,6 +94,9 @@
             start.disabled = busy || !asset.value;
             asset.disabled = busy;
             el("nowInvoice").hidden = !order;
+            const completed = order?.state === "completed";
+            el("nowSuccess").hidden = !completed;
+            el("nowState").hidden = completed;
             const instructions = el("nowInstructions");
             const payable = payableInvoice(order);
             instructions.hidden = !payable;
@@ -109,7 +114,7 @@
             if (!order) return;
 
             el("nowNumber").textContent = order.id.slice(10, 22).toUpperCase();
-            el("nowState").textContent = states[order.state] || "قيد المعالجة";
+            el("nowState").textContent = completed ? "" : states[order.state] || "قيد المعالجة";
             if (!payable) return;
             el("nowAmount").textContent = order.amount + " " + order.symbol;
             el("nowNetwork").textContent = networkLabels[order.network] || order.network;
@@ -159,8 +164,10 @@
 
         function reset() {
             clearTimeout(timer);
-            clearTimeout(copyAddressTimer);
-            copyAddress.textContent = copyAddressLabel;
+            for (const item of copyButtons) {
+                clearTimeout(item.timer);
+                item.button.textContent = item.label;
+            }
             generation++;
             order = null;
             rawAddressQr = false;
@@ -221,30 +228,24 @@
                 render();
             });
         }
-        el("nowCopyAmount").addEventListener("click", async () => {
-            if (!payableInvoice(order)) return;
-            try {
-                await navigator.clipboard.writeText(order.amount);
-                status.textContent = "تم نسخ المبلغ.";
-            } catch (_) {
-                status.textContent = "يمكنك نسخ المبلغ الظاهر يدويًا.";
-            }
-        });
-        copyAddress.addEventListener("click", async () => {
-            if (!payableInvoice(order)) return;
-            const invoiceId = order.id;
-            try {
-                await navigator.clipboard.writeText(order.address);
-                if (order?.id !== invoiceId) return;
-                clearTimeout(copyAddressTimer);
-                copyAddress.textContent = "تم النسخ";
-                copyAddressTimer = setTimeout(() => {
-                    copyAddress.textContent = copyAddressLabel;
-                }, 1000);
-            } catch (_) {
-                if (order?.id === invoiceId) status.textContent = "يمكنك تحديد العنوان ونسخه يدويًا.";
-            }
-        });
+        for (const item of copyButtons) {
+            item.label = item.button.textContent;
+            item.button.addEventListener("click", async () => {
+                if (!payableInvoice(order)) return;
+                const invoiceVersion = generation;
+                try {
+                    await navigator.clipboard.writeText(order[item.field]);
+                    if (invoiceVersion !== generation || !payableInvoice(order)) return;
+                    clearTimeout(item.timer);
+                    item.button.textContent = "تم النسخ";
+                    item.timer = setTimeout(() => {
+                        item.button.textContent = item.label;
+                    }, 1000);
+                } catch (_) {
+                    if (invoiceVersion === generation) status.textContent = item.error;
+                }
+            });
+        }
         asset.addEventListener("change", () => { status.textContent = ""; render(); });
         start.addEventListener("click", () => void show("/orders", {plan_id:getPlan(), asset:asset.value}));
         previous.addEventListener("change", () => {

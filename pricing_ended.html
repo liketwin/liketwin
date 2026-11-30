@@ -430,7 +430,9 @@ body::before {
 
 #nowToggleQr, #nowCopy { -webkit-tap-highlight-color:transparent; }
 #nowToggleQr { display:block; width:fit-content; margin:6px auto 0; min-height:44px; }
-#nowCopy { min-inline-size:5.5rem; }
+#nowCopy, #nowCopyAmount { min-inline-size:5.5rem; }
+#nowSuccess { margin-top:12px; }
+#nowSuccess .free-success-icon { color:var(--free2); }
 #nowToggleQr:focus-visible, #nowCopy:focus-visible {
   outline:2px solid #c5b7ff; outline-offset:2px;
 }
@@ -947,13 +949,17 @@ body::before {
             <span>رقم الطلب <bdi id="nowNumber"></bdi></span>
             <strong id="nowState" role="status"></strong>
           </div>
+          <div class="free-success-card" id="nowSuccess" role="status" aria-atomic="true" hidden>
+            <div class="free-success-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></div>
+            <p class="free-success-title">تم تأكيد الدفع وتفعيل خطتك!</p>
+          </div>
           <div id="nowInstructions" hidden>
-            <p>أرسل <strong id="nowAmount" dir="ltr"></strong> إلى هذه المحفظة عبر <bdi id="nowNetwork"></bdi> فقط.</p>
+            <p>أرسل <strong id="nowAmount" dir="ltr"></strong> إلى هذه المحفظة <bdi id="nowAddress" dir="ltr"></bdi> عبر <bdi id="nowNetwork"></bdi> فقط.</p>
+            <p class="free-success-desc">بعد الدفع، انتظر حوالي دقيقة لتفعيل خطتك.</p>
             <div class="now-wallet-buttons" id="nowWalletButtons" hidden>
               <a id="nowOpenSolanaWallet" hidden>افتح Phantom أو محفظة Solana</a>
               <a id="nowOpenTrustWallet" hidden>افتح Trust Wallet</a>
             </div>
-            <p id="nowAddress" dir="ltr"></p>
             <button id="nowCopy" class="crypto-text-button" type="button">نسخ العنوان</button>
             <button id="nowCopyAmount" class="crypto-text-button now-mobile-action" type="button">نسخ المبلغ</button>
             <canvas id="directPhoneCanvas" aria-label="رمز عنوان الإيداع" hidden></canvas>
@@ -1135,7 +1141,7 @@ body::before {
 </footer>
 
 <script src="config.js"></script>
-<script src="nowpayments-inline.js?v=5"></script>
+<script src="nowpayments-inline.js?v=6"></script>
 <script src="pricing_ended-2.js?v=pricing-10000-35"></script>
 
 <script src="pricing_ended-events.js"></script>
