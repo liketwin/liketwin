@@ -777,7 +777,8 @@ audio { display: block; width: 100%; margin-top: 4px; }
   transition: max-height 0.3s ease, opacity 0.25s ease, padding 0.3s ease;
 }
 .mobile-menu.open {
-  max-height: 220px;
+  max-height: min(360px, calc(100dvh - 64px));
+  overflow-y: auto;
   opacity: 1;
   padding: 10px 12px;
 }
@@ -833,6 +834,7 @@ html.auth-in .mobile-menu-link.dash { display: flex; }
 }
 </style>
 <link rel="stylesheet" href="faq.css?v=3">
+  <link rel="stylesheet" href="/feedback-social.css">
 </head>
 <body>
 
@@ -994,6 +996,12 @@ html.auth-in .mobile-menu-link.dash { display: flex; }
     <a href="https://wa.me/212603074384" target="_blank" rel="noopener noreferrer" class="mobile-menu-link contact">
       <i class="fa-brands fa-whatsapp"></i> تواصل معنا
     </a>
+    <button type="button" class="mobile-menu-link lt-link-button" data-lt-dialog="feedbackDialog">
+      <i class="fa-regular fa-message" aria-hidden="true"></i> رأيك يهمنا
+    </button>
+    <button type="button" class="mobile-menu-link lt-link-button" data-lt-dialog="accountsDialog">
+      <i class="fa-solid fa-share-nodes" aria-hidden="true"></i> حساباتنا
+    </button>
 
   </div>
 </header>
@@ -1270,10 +1278,36 @@ html.auth-in .mobile-menu-link.dash { display: flex; }
       </svg>
       تواصل
     </a>
+    <button type="button" class="footer-link lt-link-button lt-desktop-link" data-lt-dialog="feedbackDialog">رأيك يهمنا</button>
+    <button type="button" class="footer-link lt-link-button lt-desktop-link" data-lt-dialog="accountsDialog">حساباتنا</button>
   </div>
 </footer>
 
+<dialog class="lt-dialog" id="feedbackDialog" aria-labelledby="feedbackTitle">
+  <button type="button" class="lt-dialog-close" aria-label="إغلاق" data-lt-close><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+  <h2 id="feedbackTitle">رأيك يهمنا</h2>
+  <form id="ltFeedbackForm" action="/api/feedback" method="post">
+    <label for="ltFeedbackMessage">ما رأيك في تجربتك؟</label>
+    <textarea id="ltFeedbackMessage" name="message" maxlength="1500" rows="5" required autofocus></textarea>
+    <div hidden><input type="text" name="website" autocomplete="off" tabindex="-1"></div>
+    <button class="lt-feedback-send" type="submit">إرسال الرأي</button>
+  </form>
+  <p class="lt-feedback-status" id="ltFeedbackStatus" role="status"></p>
+</dialog>
+
+<dialog class="lt-dialog" id="accountsDialog" aria-labelledby="accountsTitle">
+  <button type="button" class="lt-dialog-close" aria-label="إغلاق" data-lt-close autofocus><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+  <h2 id="accountsTitle">حساباتنا</h2>
+  <div class="lt-social-links">
+    <span data-lt-placeholder="facebook"><i class="fa-brands fa-facebook" aria-hidden="true"></i> فيسبوك · قريبًا</span>
+    <a data-lt-social="facebook" target="_blank" rel="noopener noreferrer" hidden><i class="fa-brands fa-facebook" aria-hidden="true"></i> فيسبوك</a>
+    <span data-lt-placeholder="tiktok"><i class="fa-brands fa-tiktok" aria-hidden="true"></i> تيكتوك · قريبًا</span>
+    <a data-lt-social="tiktok" target="_blank" rel="noopener noreferrer" hidden><i class="fa-brands fa-tiktok" aria-hidden="true"></i> تيكتوك</a>
+  </div>
+</dialog>
+
 <script src="index-events.js?v=queue-30-90"></script>
 <script src="faq.js?v=1"></script>
+<script src="/feedback-social.js" defer></script>
 </body>
 </html>
