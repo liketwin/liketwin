@@ -426,6 +426,35 @@ body::before {
 #directPhoneCanvas { display:block; max-width:100%; height:auto; background:white; margin:12px auto 0; }
 .crypto-qr-caption { text-align:center; margin:8px 0; }
 .payment-crypto .crypto-text-button,.crypto-invoice a { display:inline-block; width:auto; margin:4px 0 0 10px; padding:4px 0; background:none; border:0; color:#e7dbff; font:inherit; font-size:.78rem; text-decoration:underline; cursor:pointer; }
+
+.now-wallet-buttons, .payment-crypto .now-mobile-action { display: none; }
+@media (max-width: 760px), (pointer: coarse) {
+  .now-wallet-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .payment-crypto .now-wallet-buttons a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 14px;
+    margin: 0;
+    border: 1px solid #786ab1;
+    border-radius: 8px;
+    background: #322851;
+    color: #f3eeff;
+    text-decoration: none;
+    font-weight: 700;
+  }
+  .payment-crypto .now-wallet-buttons a:focus-visible {
+    outline: 2px solid #c5b7ff;
+    outline-offset: 2px;
+  }
+  .payment-crypto .now-mobile-action { display: inline-block; min-height: 44px; }
+}
 .crypto-history { margin-top:10px; color:#eee9ff; font-size:.84rem; }
 .crypto-history summary { cursor:pointer; }
 .crypto-history-label { margin-top:6px; }
@@ -946,8 +975,13 @@ body::before {
           <div id="nowInstructions" hidden>
             <p><strong id="nowAmount" dir="ltr"></strong> · <bdi id="nowNetwork"></bdi></p>
             <p>اختر الشبكة الموضحة في محفظتك وأرسل المبلغ المحدد إلى هذا العنوان.</p>
+            <div class="now-wallet-buttons" id="nowWalletButtons" hidden>
+              <a id="nowOpenSolanaWallet" hidden>افتح Phantom أو محفظة Solana</a>
+              <a id="nowOpenTrustWallet" hidden>افتح Trust Wallet</a>
+            </div>
             <p id="nowAddress" dir="ltr"></p>
             <button id="nowCopy" class="crypto-text-button" type="button">نسخ العنوان</button>
+            <button id="nowCopyAmount" class="crypto-text-button now-mobile-action" type="button">نسخ المبلغ</button>
             <canvas id="directPhoneCanvas" aria-label="رمز عنوان الإيداع" hidden></canvas>
             <button id="nowToggleQr" class="crypto-text-button" type="button" hidden>عرض رمز العنوان فقط</button>
             <p id="nowExpires" class="crypto-qr-caption"></p>
@@ -1127,7 +1161,7 @@ body::before {
 </footer>
 
 <script src="config.js"></script>
-<script src="nowpayments-inline.js?v=3"></script>
+<script src="nowpayments-inline.js?v=4"></script>
 <script src="pricing-2.js?v=pricing-10000-35"></script>
 
 <script src="pricing-events.js"></script>

@@ -16,6 +16,25 @@
         return "solana:" + value.address + "?amount=" + value.amount;
     }
 
+    function trustWalletValue(value, solanaPay) {
+        let asset = "";
+        if (solanaPay) {
+            asset = "c501";
+        } else if (value?.asset === "bnbbsc" && value.network === "BNB Smart Chain" &&
+            typeof value.address === "string" && /^0x[0-9a-fA-F]{40}$/.test(value.address) &&
+            typeof value.amount === "string" && /^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,18})?$/.test(value.amount) &&
+            /[1-9]/.test(value.amount)) {
+            asset = "c20000714";
+        }
+        if (!asset) return "";
+        const params = new URLSearchParams({asset, address: value.address, amount: value.amount});
+        return "trust://send?" + params.toString();
+    }
+
+    function payableInvoice(invoice) {
+        return invoice?.state === "waiting" && !!invoice.address && Date.parse(invoice.expires_at) > Date.now();
+    }
+
     window.setupDirectCheckout = async ({userId, getPlan, onComplete}) => {
         const el = id => document.getElementById(id);
         const section = el("nowInlineCheckout");
@@ -27,6 +46,10 @@
         const previous = el("nowPrevious");
         const canvas = el("directPhoneCanvas");
         const qrToggle = el("nowToggleQr");
+        const walletButtons = el("nowWalletButtons");
+        const solanaWallet = el("nowOpenSolanaWallet");
+        const trustWallet = el("nowOpenTrustWallet");
+        let sandbox = false;
         let order = null;
         let busy = false;
         let generation = 0;
@@ -48,14 +71,25 @@
             return payload;
         }
 
+        function updateWalletLink(link, href) {
+            link.hidden = !href;
+            if (href) link.setAttribute("href", href);
+            else link.removeAttribute("href");
+        }
+
         function render() {
             start.disabled = busy || !asset.value;
             asset.disabled = busy;
             el("nowInvoice").hidden = !order;
             const instructions = el("nowInstructions");
-            const payable = order?.state === "waiting" && order.address && Date.parse(order.expires_at) > Date.now();
+            const payable = payableInvoice(order);
             instructions.hidden = !payable;
             const solanaPay = payable ? solanaPayValue(order) : "";
+            const mobileSolana = sandbox ? "" : solanaPay;
+            const mobileTrust = !sandbox && payable ? trustWalletValue(order, solanaPay) : "";
+            updateWalletLink(solanaWallet, mobileSolana);
+            updateWalletLink(trustWallet, mobileTrust);
+            walletButtons.hidden = !mobileSolana && !mobileTrust;
             const qrValue = payable ? (!rawAddressQr && solanaPay ? solanaPay : order.address) : "";
             qrToggle.hidden = !solanaPay;
             qrToggle.textContent = rawAddressQr ? "عرض رمز العنوان والمبلغ" : "عرض رمز العنوان فقط";
@@ -160,8 +194,24 @@
             rawAddressQr = !rawAddressQr;
             render();
         });
+        for (const link of [solanaWallet, trustWallet]) {
+            link.addEventListener("click", event => {
+                if (!sandbox && payableInvoice(order) && link.hasAttribute("href")) return;
+                event.preventDefault();
+                render();
+            });
+        }
+        el("nowCopyAmount").addEventListener("click", async () => {
+            if (!payableInvoice(order)) return;
+            try {
+                await navigator.clipboard.writeText(order.amount);
+                status.textContent = "تم نسخ المبلغ.";
+            } catch (_) {
+                status.textContent = "يمكنك نسخ المبلغ الظاهر يدويًا.";
+            }
+        });
         el("nowCopy").addEventListener("click", async () => {
-            if (!order?.address || el("nowInstructions").hidden) return;
+            if (!payableInvoice(order)) return;
             try {
                 await navigator.clipboard.writeText(order.address);
                 status.textContent = "تم نسخ عنوان الإيداع.";
@@ -188,7 +238,8 @@
             for (const [code, [symbol, network]] of Object.entries(config.assets)) {
                 asset.add(new Option(symbol + " — " + network, code));
             }
-            el("nowSandbox").hidden = !config.sandbox;
+            sandbox = config.sandbox === true;
+            el("nowSandbox").hidden = !sandbox;
             section.hidden = false;
             render();
             void loadHistory();
