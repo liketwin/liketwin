@@ -8,6 +8,14 @@
         review:"الدفعة بحاجة إلى مراجعة",
     };
 
+    const networkLabels = {
+        "Solana": "شبكة سولانا",
+        "BNB Smart Chain": "شبكة بينانس سمارت تشين",
+    };
+    const expiryClock = new Intl.DateTimeFormat("ar-MA-u-nu-latn", {
+        hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    });
+
     function solanaPayValue(value) {
         if (value?.asset !== "sol" || value.network !== "Solana" ||
             typeof value.address !== "string" || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value.address) ||
@@ -49,12 +57,15 @@
         const walletButtons = el("nowWalletButtons");
         const solanaWallet = el("nowOpenSolanaWallet");
         const trustWallet = el("nowOpenTrustWallet");
+        const copyAddress = el("nowCopy");
+        const copyAddressLabel = copyAddress.textContent;
         let sandbox = false;
         let order = null;
         let busy = false;
         let generation = 0;
         let timer;
         let renderedQr = "";
+        let drawQr, loadQr, copyAddressTimer;
         let rawAddressQr = false;
         let selectedPlan = getPlan();
 
@@ -92,33 +103,40 @@
             walletButtons.hidden = !mobileSolana && !mobileTrust;
             const qrValue = payable ? (!rawAddressQr && solanaPay ? solanaPay : order.address) : "";
             qrToggle.hidden = !solanaPay;
+            qrToggle.setAttribute("aria-pressed", String(rawAddressQr));
             qrToggle.textContent = rawAddressQr ? "عرض رمز العنوان والمبلغ" : "عرض رمز العنوان فقط";
-            canvas.hidden = !payable || renderedQr !== qrValue;
+            if (!payable) canvas.hidden = true;
             if (!order) return;
 
             el("nowNumber").textContent = order.id.slice(10, 22).toUpperCase();
             el("nowState").textContent = states[order.state] || "قيد المعالجة";
             if (!payable) return;
             el("nowAmount").textContent = order.amount + " " + order.symbol;
-            el("nowNetwork").textContent = order.network;
+            el("nowNetwork").textContent = networkLabels[order.network] || order.network;
             el("nowAddress").textContent = order.address;
-            el("nowExpires").textContent = "المبلغ صالح حتى " + new Date(order.expires_at).toLocaleTimeString("ar", {
-                hour:"2-digit", minute:"2-digit",
-            });
-            const currentOrder = order;
-            const currentMode = rawAddressQr;
-            if (renderedQr !== qrValue) void import("./invoice-qr.js").then(({drawQr}) => {
-                if (order !== currentOrder || rawAddressQr !== currentMode ||
-                    instructions.hidden || Date.parse(currentOrder.expires_at) <= Date.now() ||
-                    renderedQr === qrValue) return;
-                drawQr(canvas, qrValue);
-                renderedQr = qrValue;
-                canvas.hidden = false;
-            }).catch(() => {
-                if (order === currentOrder && rawAddressQr === currentMode) {
-                    status.textContent = "تعذّر عرض الرمز. يمكنك نسخ العنوان.";
+            el("nowExpires").textContent = expiryClock.format(new Date(order.expires_at));
+            if (!drawQr) {
+                if (!loadQr) {
+                    loadQr = import("./invoice-qr.js").then(module => {
+                        drawQr = module.drawQr;
+                        render();
+                    }).catch(() => {
+                        loadQr = null;
+                        if (payableInvoice(order)) status.textContent = "تعذّر عرض الرمز. يمكنك نسخ العنوان.";
+                    });
                 }
-            });
+                return;
+            }
+            try {
+                if (renderedQr !== qrValue) {
+                    drawQr(canvas, qrValue);
+                    renderedQr = qrValue;
+                }
+                canvas.hidden = false;
+            } catch (_) {
+                canvas.hidden = true;
+                status.textContent = "تعذّر عرض الرمز. يمكنك نسخ العنوان.";
+            }
         }
 
         async function loadHistory() {
@@ -141,6 +159,8 @@
 
         function reset() {
             clearTimeout(timer);
+            clearTimeout(copyAddressTimer);
+            copyAddress.textContent = copyAddressLabel;
             generation++;
             order = null;
             rawAddressQr = false;
@@ -210,13 +230,19 @@
                 status.textContent = "يمكنك نسخ المبلغ الظاهر يدويًا.";
             }
         });
-        el("nowCopy").addEventListener("click", async () => {
+        copyAddress.addEventListener("click", async () => {
             if (!payableInvoice(order)) return;
+            const invoiceId = order.id;
             try {
                 await navigator.clipboard.writeText(order.address);
-                status.textContent = "تم نسخ عنوان الإيداع.";
+                if (order?.id !== invoiceId) return;
+                clearTimeout(copyAddressTimer);
+                copyAddress.textContent = "تم النسخ";
+                copyAddressTimer = setTimeout(() => {
+                    copyAddress.textContent = copyAddressLabel;
+                }, 1000);
             } catch (_) {
-                status.textContent = "يمكنك تحديد العنوان ونسخه يدويًا.";
+                if (order?.id === invoiceId) status.textContent = "يمكنك تحديد العنوان ونسخه يدويًا.";
             }
         });
         asset.addEventListener("change", () => { status.textContent = ""; render(); });
