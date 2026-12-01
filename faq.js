@@ -7,6 +7,18 @@
     const results = document.getElementById("vRes");
     if (!trigger || !dialog || !closeButton || !results || typeof dialog.showModal !== "function") return;
 
+    const navControls = document.getElementById("navControls");
+    const mobile = window.matchMedia("(max-width: 800px)");
+
+    function moveTrigger() {
+        if (!navControls) return;
+        if (mobile.matches) navControls.prepend(trigger);
+        else dialog.before(trigger);
+    }
+
+    mobile.addEventListener("change", moveTrigger);
+    moveTrigger();
+
     function syncAvailability() {
         trigger.hidden = results.classList.contains("on");
         if (trigger.hidden && dialog.open) dialog.close();

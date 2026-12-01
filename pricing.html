@@ -8,7 +8,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="preload" href="/fonts/Coiny-Regular.ttf?v=2" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Coiny&amp;display=swap">
 <style>
 :root {
   --bg: #0a0e1a;
@@ -63,32 +62,6 @@ body::before {
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(16px);
   position: sticky; top: 0; z-index: 50;
-}
-.logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-@font-face {
-  font-family: "LIKETWIN Coiny";
-  src: url("/fonts/Coiny-Regular.ttf?v=2") format("truetype");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-.topbar .pricing-logo-icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  border-radius: 13px;
-  background: linear-gradient(180deg, #b9cce6, #9eb3d3);
-  box-shadow: inset 0 0 0 1px #c6d7ee, 0 3px 9px rgb(0 0 0 / 22%);
-}
-.topbar .pricing-logo-icon svg { display: block; width: 33px; height: 33px; }
-.topbar .logo-name {
-  font-family: "LIKETWIN Coiny", "Coiny", "Tajawal", sans-serif;
-  font-size: clamp(1.12rem, 4.8vw, 1.4rem);
-  font-weight: 400;
-  line-height: 1.12;
-  color: #c5daff;
 }
 .nav-links { display: flex; gap: 8px; }
 .nav-link {
@@ -383,11 +356,13 @@ body::before {
 .plan.popular.selected { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 8px 32px rgba(246,201,14,0.18); }
 .plan.popular:hover { border-color: rgba(246,201,14,0.6); }
 .popular-badge {
-  position: absolute; top: 14px; left: 14px;
   background: linear-gradient(135deg, var(--gold), var(--gold2));
   color: #1a1100; font-size: 0.7rem; font-weight: 900;
-  padding: 3px 10px; border-radius: 20px;
+  padding: 3px 10px; border-radius: 20px; white-space: nowrap;
 }
+.plan-popular-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-height: 22px; }
+.plan-popular-head .plan-check { position: static; flex: 0 0 20px; }
+.plan-popular-head .plan-name { flex: 1 0 auto; padding-top: 0; }
 .plan-check {
   position: absolute; top: 14px; right: 14px;
   width: 20px; height: 20px; border-radius: 50%;
@@ -433,69 +408,6 @@ body::before {
 .payment-alternative h3 { margin:0 0 5px; font-size:1rem; }
 .payment-alternative p { margin:0 0 12px; color:#d8e9e3; font-size:.85rem; line-height:1.65; }
 .payment-alternative button { width:100%; }
-.payment-crypto { border-color:#685aa8; background:#221d3d; color:#f8f5ff; }
-.payment-crypto [hidden] { display:none !important; }
-.crypto-selects { display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr)); gap:8px; margin:12px 0; }
-.crypto-selects label,.crypto-history-label { display:grid; gap:5px; font-size:.8rem; color:#eee9ff; }
-.payment-crypto select { width:100%; min-width:0; min-height:42px; padding:8px; border:1px solid #786ab1; border-radius:8px; background:#18142c; color:#fff; font:inherit; }
-.crypto-invoice { margin:12px 0; padding:12px; border:1px solid #6d609b; border-radius:10px; background:#18142c; }
-.crypto-invoice-top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 12px; }
-.crypto-invoice-top { color:#dfd4ff; font-size:.75rem; }
-.crypto-invoice-top bdi { margin-inline-start:4px; font-family:monospace; }
-#nowAddress { overflow-wrap:anywhere; user-select:all; }
-#directPhoneCanvas { display:block; width:min(100%, 256px); height:auto; aspect-ratio:1; background:white; margin:12px auto 0; }
-.crypto-qr-caption { text-align:center; margin:8px 0; }
-.payment-crypto .crypto-text-button,.crypto-invoice a { display:inline-block; width:auto; margin:4px 0 0 10px; padding:4px 0; background:none; border:0; color:#e7dbff; font:inherit; font-size:.78rem; text-decoration:underline; cursor:pointer; }
-
-#nowToggleQr, #nowCopy, #nowCopyAmount { -webkit-tap-highlight-color:transparent; }
-#nowToggleQr { display:block; width:fit-content; margin:6px auto 0; min-height:44px; }
-.crypto-copy-actions { display:flex; flex-wrap:wrap; gap:8px; }
-.payment-crypto .crypto-copy-actions .crypto-text-button {
-  min-inline-size:6rem;
-  min-height:44px;
-  margin:0;
-  padding:6px 12px;
-  border:1px solid #786ab1;
-  border-radius:8px;
-  background:#322851;
-  text-decoration:none;
-}
-.payment-crypto .crypto-copy-actions .crypto-text-button:hover { background:#423565; }
-#nowSuccess { margin-top:12px; }
-#nowSuccess .free-success-icon { color:var(--free2); }
-#nowToggleQr:focus-visible, #nowCopy:focus-visible, #nowCopyAmount:focus-visible {
-  outline:2px solid #c5b7ff; outline-offset:2px;
-}
-.now-wallet-buttons { display: none; }
-@media (max-width: 760px), (pointer: coarse) {
-  .now-wallet-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 12px 0;
-  }
-  .payment-crypto .now-wallet-buttons a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 8px 14px;
-    margin: 0;
-    border: 1px solid #786ab1;
-    border-radius: 8px;
-    background: #322851;
-    color: #f3eeff;
-    text-decoration: none;
-    font-weight: 700;
-  }
-  .payment-crypto .now-wallet-buttons a:focus-visible {
-    outline: 2px solid #c5b7ff;
-    outline-offset: 2px;
-  }
-}
-.crypto-history { margin-top:10px; color:#eee9ff; font-size:.84rem; }
-.crypto-history summary { cursor:pointer; }
-.crypto-history-label { margin-top:6px; }
 #paypalCardFieldsNote.visible { display:block; }
 .paypal-card-form { display:none; margin:12px 0 14px; }
 .paypal-card-form.visible { display:block; }
@@ -733,62 +645,18 @@ body::before {
   .footer-content { justify-content: center; gap: 10px; }
 }
 </style>
+<link rel="stylesheet" href="/brand.css?v=1">
+<link rel="stylesheet" href="/checkout-crypto.css?v=1">
 </head>
 <body>
 
 <header class="topbar">
-  <a class="logo" href="/">
-    <span class="pricing-logo-icon" aria-hidden="true">
-<svg viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="bg" x1="10%" y1="0%" x2="90%" y2="100%">
-      <stop offset="0%" stop-color="#1E40AF"/>
-      <stop offset="100%" stop-color="#172554"/>
-    </linearGradient>
-  </defs>
-  <path d="
-    M254.8,486.2
-    c-49.4,0-95.2-15.2-133.1-41.1
-    c-17.9,9.4-58.1,11.5-75.6,9.4
-    c-25.5-3-52.2-24.1-26.5-44.7
-    c39.9-31.8,29.2-44.4,29.2-44.4
-    c-19.1-34.1-30-73.5-30-115.4
-    c0-130.4,105.7-236.2,236.1-236.2
-    c130.4,0,236.1,105.7,236.1,236.2
-    S385.2,486.2,254.8,486.2z
-    M254.8,48.4
-    c-112.1,0-203,90.9-203,203.1
-    c0,38.6,10.8,74.7,29.5,105.4
-    c0,0,13.3,34.5-20.8,60.2
-    c21.4,7.2,66.5-6,68.8-6
-    c34.5,27.2,78.1,43.5,125.5,43.5
-    c112.1,0,203-90.9,203-203.1
-    S366.9,48.4,254.8,48.4z
-  " fill="url(#bg)"/>
-  <path d="
-    M254.8,48.4
-    c-112.1,0-203,90.9-203,203.1
-    c0,38.6,10.8,74.7,29.5,105.4
-    c0,0,13.3,34.5-20.8,60.2
-    c21.4,7.2,66.5-6,68.8-6
-    c34.5,27.2,78.1,43.5,125.5,43.5
-    c112.1,0,203-90.9,203-203.1
-    S366.9,48.4,254.8,48.4z
-  " fill="white"/>
-  <path d="
-    M110 258
-    C130 258, 130 212, 150 212
-    C170 212, 170 304, 190 304
-    C210 304, 210 142, 230 142
-    C250 142, 250 332, 270 332
-    C290 332, 290 182, 310 182
-    C330 182, 330 282, 350 282
-    C370 282, 370 258, 390 258
-  " fill="none" stroke="url(#bg)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-    </span>
-    <span class="logo-name" dir="ltr" lang="en">LIKETWIN</span>
-  </a>
+  <a class="lt-brand" href="/">
+      <span class="lt-brand-mark" aria-hidden="true">
+        <img src="/brand-mark.svg" width="33" height="33" alt="">
+      </span>
+      <span class="lt-brand-name" dir="ltr" lang="en">LIKETWIN</span>
+    </a>
   <nav class="nav-links">
     <a class="back-btn" href="/"><i class="fa-solid fa-arrow-left"></i> العودة</a>
   </nav>
@@ -890,9 +758,11 @@ body::before {
     </div>
 
     <div class="plan popular" data-plan="pro" data-lt-click="2">
-      <div class="popular-badge">⭐ الأكثر طلباً</div>
-      <div class="plan-check">✓</div>
-      <div class="plan-name" lang="en" dir="ltr">Pro</div>
+      <div class="plan-popular-head">
+        <div class="popular-badge">⭐ الأكثر طلباً</div>
+        <div class="plan-check">✓</div>
+        <div class="plan-name" lang="en" dir="ltr">Pro</div>
+      </div>
       <div class="plan-price">
         <span class="amount">12</span>
         <span class="currency">$ دولار</span>
@@ -1000,11 +870,15 @@ body::before {
         <div class="paypal-success" id="paypalSuccess" role="status">تم الدفع وتفعيل خطتك بنجاح.</div>
       </div>
       <section class="payment-alternative payment-crypto" id="nowInlineCheckout" aria-labelledby="nowInlineTitle" hidden>
-        <h3 id="nowInlineTitle">الدفع بالعملات الرقمية</h3>
+        <div class="crypto-header">
+          <span class="crypto-icon" aria-hidden="true"><i class="fa-solid fa-wallet"></i></span>
+          <h3 id="nowInlineTitle">الدفع بالعملات الرقمية</h3>
+        </div>
         <p id="nowSandbox" role="status" hidden>وضع الاختبار. لا ترسل أموالًا حقيقية.</p>
         <div class="crypto-selects">
-          <label for="nowAsset">العملة والشبكة</label>
-          <select id="nowAsset"><option value="">اختر العملة والشبكة</option></select>
+          <label for="nowAsset">العملة والشبكة
+            <select id="nowAsset"><option value="">اختر العملة والشبكة</option></select>
+          </label>
           <button id="nowStart" class="paypal-card-submit" type="button" disabled>إنشاء طلب دفع</button>
         </div>
         <div id="nowInvoice" class="crypto-invoice" hidden>
@@ -1017,7 +891,7 @@ body::before {
             <p class="free-success-title">تم تأكيد الدفع وتفعيل خطتك!</p>
           </div>
           <div id="nowInstructions" hidden>
-            <p>أرسل <strong id="nowAmount" dir="ltr"></strong> إلى هذه المحفظة <bdi id="nowAddress" dir="ltr"></bdi> عبر <bdi id="nowNetwork"></bdi> فقط.</p>
+            <p class="crypto-payment-details">أرسل <strong id="nowAmount" dir="ltr"></strong> إلى هذه المحفظة <bdi id="nowAddress" dir="ltr"></bdi> عبر <bdi id="nowNetwork"></bdi> فقط.</p>
             <p class="free-success-desc">بعد الدفع، انتظر حوالي دقيقة لتفعيل خطتك.</p>
             <div class="now-wallet-buttons" id="nowWalletButtons" hidden>
               <a id="nowOpenSolanaWallet" hidden>افتح Phantom أو محفظة Solana</a>

@@ -218,9 +218,23 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+.nav-controls { display: flex; align-items: center; gap: 8px; }
+
+@media (max-width: 800px) {
+  .nav-controls .lt-faq-button {
+    position: static;
+    inset: auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    flex: none;
+  }
+  .nav-controls .lt-faq-help-icon { width: 22px; height: 22px; }
+  .nav-controls .lt-faq-button-label { display: none; }
+}
+
 /* ---------- الجوال ---------- */
 @media (max-width: 600px) {
-  .lt-faq-button { inset-inline-start: 16px; width: 50px; height: 50px; }
   .lt-faq-dialog { width: calc(100% - 24px); border-radius: 18px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); }
   .lt-faq-header { padding: 20px 18px 14px; }
   .lt-faq-header h2 { font-size: 1.35rem; }

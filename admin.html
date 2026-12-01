@@ -46,13 +46,6 @@ body{
   padding:22px 18px;border-bottom:1px solid var(--border);
   display:flex;align-items:center;gap:10px;
 }
-.sb-icon{
-  width:36px;height:36px;border-radius:10px;
-  background:linear-gradient(135deg,var(--accent),var(--accent2));
-  display:flex;align-items:center;justify-content:center;font-size:17px;
-  box-shadow:0 0 18px var(--glow);flex-shrink:0;
-}
-.sb-brand-name{font-size:0.95rem;font-weight:700;color:var(--text);}
 .sb-brand-sub{font-size:0.7rem;color:var(--text3);margin-top:1px;}
 .sb-nav{flex:1;padding:16px 10px;display:flex;flex-direction:column;gap:4px;}
 .sb-sep{height:1px;background:var(--border);margin:8px 6px;}
@@ -385,12 +378,6 @@ td:last-child{padding-left:22px;}
   padding:40px 36px;width:100%;max-width:380px;
   display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center;
 }
-.login-icon{
-  width:60px;height:60px;border-radius:16px;
-  background:linear-gradient(135deg,var(--accent),var(--accent2));
-  display:flex;align-items:center;justify-content:center;font-size:26px;
-  box-shadow:0 0 30px var(--glow);
-}
 .login-title{font-size:1.3rem;font-weight:900;color:var(--text);}
 .login-sub{font-size:0.85rem;color:var(--text3);}
 .login-input{
@@ -425,13 +412,29 @@ td:last-child{padding-left:22px;}
   .stats-row{grid-template-columns:1fr 1fr;}
   .content{padding:16px;}
 }
+.sb-brand { flex-wrap: wrap; }
+.admin-topbar-brand { display: none; }
+@media(max-width:900px){
+  .admin-topbar-brand { display: block; }
+  .admin-topbar-brand .lt-brand { gap: 7px; }
+  .admin-topbar-brand .lt-brand-mark { width: 34px; height: 34px; border-radius: 10px; }
+  .admin-topbar-brand .lt-brand-mark img { width: 25px; height: 25px; }
+  .admin-topbar-brand .lt-brand-name { font-size: 1rem; }
+  .topbar { height: auto; min-height: 60px; gap: 8px; flex-wrap: wrap; padding-block: 8px; }
+}
 </style>
+<link rel="stylesheet" href="/brand.css?v=1">
 </head>
 <body>
 
 <div class="login-screen" id="loginScreen">
   <div class="login-box">
-    <div class="login-icon">🔐</div>
+    <div class="lt-brand">
+      <span class="lt-brand-mark" aria-hidden="true">
+        <img src="/brand-mark.svg" width="33" height="33" alt="">
+      </span>
+      <span class="lt-brand-name" dir="ltr" lang="en">LIKETWIN</span>
+    </div>
     <div>
       <div class="login-title">لوحة الأدمن</div>
       <div class="login-sub">أدخل كلمة المرور للمتابعة</div>
@@ -445,11 +448,13 @@ td:last-child{padding-left:22px;}
 
 <aside class="sidebar">
   <div class="sb-brand">
-    <div class="sb-icon">🎙</div>
-    <div>
-      <div class="sb-brand-name">قارئ الصوت</div>
-      <div class="sb-brand-sub">Admin Panel</div>
+    <div class="lt-brand">
+      <span class="lt-brand-mark" aria-hidden="true">
+        <img src="/brand-mark.svg" width="33" height="33" alt="">
+      </span>
+      <span class="lt-brand-name" dir="ltr" lang="en">LIKETWIN</span>
     </div>
+    <div class="sb-brand-sub">Admin Panel</div>
   </div>
   <nav class="sb-nav">
     <div class="sb-section-label">الإدارة</div>
@@ -481,6 +486,14 @@ td:last-child{padding-left:22px;}
 
 <div class="main">
   <div class="topbar">
+    <div class="admin-topbar-brand">
+      <div class="lt-brand">
+      <span class="lt-brand-mark" aria-hidden="true">
+        <img src="/brand-mark.svg" width="33" height="33" alt="">
+      </span>
+      <span class="lt-brand-name" dir="ltr" lang="en">LIKETWIN</span>
+    </div>
+    </div>
     <div class="topbar-title" id="topbarTitle">الطلبات</div>
     <div class="topbar-right">
       <div class="topbar-badge"><div class="live-dot"></div>مباشر</div>

@@ -1,0 +1,148 @@
+.payment-crypto {
+  --crypto-line: #344a6d;
+  --crypto-control: #1b2b46;
+  --crypto-focus: #a7ccff;
+  padding: 18px;
+  border: 1px solid var(--crypto-line);
+  border-radius: 16px;
+  background: linear-gradient(150deg, #18263f, #121c30 62%);
+  color: var(--text);
+  color-scheme: dark;
+}
+.payment-crypto [hidden] { display: none !important; }
+.payment-crypto p { color: #b6c6df; }
+.crypto-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.crypto-header .crypto-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 10px;
+  background: #22395c;
+  color: #a9cbff;
+}
+.crypto-header h3 { margin: 0; }
+.crypto-selects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+.crypto-selects label,
+.crypto-history-label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: #c5d5ed;
+  font-size: .85rem;
+  font-weight: 700;
+}
+.payment-crypto select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--crypto-line);
+  border-radius: 9px;
+  background: #101a2d;
+  color: var(--text);
+  font: inherit;
+}
+#nowStart { min-height: 44px; margin: 0; padding: 8px 14px; }
+.crypto-invoice {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--crypto-line);
+  border-radius: 12px;
+  background: #0e172a;
+}
+.crypto-invoice-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #a9bdda;
+  font-size: .8rem;
+}
+.crypto-invoice-top bdi { margin-inline-start: 4px; font-family: monospace; }
+#nowState {
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: #1b3254;
+  color: #bdd9ff;
+}
+.payment-crypto .crypto-payment-details {
+  margin: 12px 0 8px;
+  padding: 10px 12px;
+  border-inline-start: 2px solid #6c9bdf;
+  border-radius: 8px;
+  background: #172740;
+  color: #e0ebff;
+  line-height: 1.8;
+}
+#nowAmount { color: #c4ddff; font-weight: 900; unicode-bidi: isolate; }
+#nowAddress { color: #eaf2ff; overflow-wrap: anywhere; user-select: all; }
+#directPhoneCanvas {
+  display: block;
+  width: min(100%, 256px);
+  height: auto;
+  aspect-ratio: 1;
+  margin: 14px auto 6px;
+  border-radius: 9px;
+  background: white;
+  outline: 1px solid #c7d7ef;
+}
+.crypto-invoice .crypto-qr-caption { margin: 8px 0 0; text-align: center; }
+.crypto-copy-actions, .now-wallet-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.crypto-copy-actions { margin-top: 10px; }
+.now-wallet-buttons { display: none; margin: 10px 0; }
+.payment-crypto .crypto-text-button, .payment-crypto .now-wallet-buttons a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-height: 44px;
+  padding: 6px 11px;
+  border: 1px solid var(--crypto-line);
+  border-radius: 8px;
+  background: var(--crypto-control);
+  color: #dceaff;
+  font: 700 .85rem/1.25 'Tajawal', sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.crypto-copy-actions > button { flex: 1 1 6rem; }
+.payment-crypto .crypto-copy-actions .crypto-text-button { width: auto; }
+.payment-crypto .crypto-text-button:hover, .payment-crypto .now-wallet-buttons a:hover {
+  background: #294364;
+}
+.payment-crypto :is(button, select, a, summary):focus-visible {
+  outline: 2px solid var(--crypto-focus);
+  outline-offset: 2px;
+}
+#nowToggleQr { display: flex; margin: 6px auto 0; background: transparent; }
+#nowSuccess { margin-top: 12px; }
+#nowSuccess .free-success-icon, #nowSuccess .free-success-title { color: var(--free2); }
+#nowStatus { margin: 10px 0 0; }
+#nowStatus:empty { display: none; }
+.crypto-history {
+  margin-top: 12px;
+  color: #bdcee9;
+  font-size: .88rem;
+}
+.crypto-history summary { width: fit-content; cursor: pointer; }
+.crypto-history-label { margin: 8px 0 4px; }
+@media (max-width: 760px), (pointer: coarse) {
+  .now-wallet-buttons { display: flex; }
+}
+@media (max-width: 440px) {
+  .payment-crypto { padding: 14px; }
+  .crypto-selects { grid-template-columns: minmax(0, 1fr); }
+}
