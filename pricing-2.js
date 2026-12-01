@@ -2,17 +2,17 @@ const PHONE = "2120603074384";
 
 const PLAN_DISPLAY = {
     starter: {
-        label: "المبتدئ",
+        label: "Light",
         price: 5,
         comparisons: 50
     },
     pro: {
-        label: "الاحترافي",
+        label: "Pro",
         price: 12,
         comparisons: 150
     },
     advanced: {
-        label: "المتقدم",
+        label: "Ultra",
         price: 35,
         comparisons: 500
     },
@@ -562,6 +562,7 @@ async function handleSubmit() {
         showToast("⚠️ يجب تسجيل الدخول أولاً", true, 4e3);
         return;
     }
+    const planKey = selectedPlanKey;
     setLoading(true);
     try {
         const res = await fetch(`${CONFIG.API}/create_order`, {
@@ -572,7 +573,7 @@ async function handleSubmit() {
             },
             body: JSON.stringify({
                 name: name || getDisplayLabel(),
-                plan: selectedPlanKey
+                plan: planKey
             })
         });
         const data = await res.json();
@@ -582,7 +583,7 @@ async function handleSubmit() {
         showOrderCreated({
             email: getDisplayLabel(),
             order_id: data.order_id,
-            label: data.label,
+            label: PLAN_DISPLAY[planKey]?.label ?? data.label,
             price: data.price,
             comparisons: data.comparisons
         });

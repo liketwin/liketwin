@@ -63,10 +63,29 @@ body::before {
   position: sticky; top: 0; z-index: 50;
 }
 .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-.logo svg { width: 42px; height: 42px; flex-shrink: 0; }
-.logo-name {
-  font-size: 1.1rem;
-  font-weight: 700;
+@font-face {
+  font-family: "Coiny";
+  src: url("/fonts/Coiny-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+.topbar .pricing-logo-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  background: #f8faff;
+  box-shadow: inset 0 0 0 1px #fff, 0 3px 9px rgb(0 0 0 / 22%);
+}
+.topbar .pricing-logo-icon svg { display: block; width: 33px; height: 33px; }
+.topbar .logo-name {
+  font-family: "Coiny", "Tajawal", sans-serif;
+  font-size: clamp(1.12rem, 4.8vw, 1.4rem);
+  font-weight: 400;
+  line-height: 1.12;
   background: linear-gradient(135deg, #ffffff, var(--accent2));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -428,15 +447,26 @@ body::before {
 .crypto-qr-caption { text-align:center; margin:8px 0; }
 .payment-crypto .crypto-text-button,.crypto-invoice a { display:inline-block; width:auto; margin:4px 0 0 10px; padding:4px 0; background:none; border:0; color:#e7dbff; font:inherit; font-size:.78rem; text-decoration:underline; cursor:pointer; }
 
-#nowToggleQr, #nowCopy { -webkit-tap-highlight-color:transparent; }
+#nowToggleQr, #nowCopy, #nowCopyAmount { -webkit-tap-highlight-color:transparent; }
 #nowToggleQr { display:block; width:fit-content; margin:6px auto 0; min-height:44px; }
-#nowCopy, #nowCopyAmount { min-inline-size:5.5rem; }
+.crypto-copy-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.payment-crypto .crypto-copy-actions .crypto-text-button {
+  min-inline-size:6rem;
+  min-height:44px;
+  margin:0;
+  padding:6px 12px;
+  border:1px solid #786ab1;
+  border-radius:8px;
+  background:#322851;
+  text-decoration:none;
+}
+.payment-crypto .crypto-copy-actions .crypto-text-button:hover { background:#423565; }
 #nowSuccess { margin-top:12px; }
 #nowSuccess .free-success-icon { color:var(--free2); }
-#nowToggleQr:focus-visible, #nowCopy:focus-visible {
+#nowToggleQr:focus-visible, #nowCopy:focus-visible, #nowCopyAmount:focus-visible {
   outline:2px solid #c5b7ff; outline-offset:2px;
 }
-.now-wallet-buttons, .payment-crypto .now-mobile-action { display: none; }
+.now-wallet-buttons { display: none; }
 @media (max-width: 760px), (pointer: coarse) {
   .now-wallet-buttons {
     display: flex;
@@ -462,7 +492,6 @@ body::before {
     outline: 2px solid #c5b7ff;
     outline-offset: 2px;
   }
-  .payment-crypto .now-mobile-action { display: inline-block; min-height: 44px; }
 }
 .crypto-history { margin-top:10px; color:#eee9ff; font-size:.84rem; }
 .crypto-history summary { cursor:pointer; }
@@ -709,6 +738,7 @@ body::before {
 
 <header class="topbar">
   <a class="logo" href="/">
+    <span class="pricing-logo-icon" aria-hidden="true">
 <svg viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="bg" x1="10%" y1="0%" x2="90%" y2="100%">
@@ -756,7 +786,8 @@ body::before {
     C370 282, 370 258, 390 258
   " fill="none" stroke="url(#bg)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
-    <span class="logo-name">LIKETWIN</span>
+    </span>
+    <span class="logo-name" dir="ltr" lang="en">LIKETWIN</span>
   </a>
   <nav class="nav-links">
     <a class="back-btn" href="/"><i class="fa-solid fa-arrow-left"></i> العودة</a>
@@ -846,7 +877,7 @@ body::before {
 
     <div class="plan selected" data-plan="starter" data-lt-click="1">
       <div class="plan-check">✓</div>
-      <div class="plan-name">المبتدئ</div>
+      <div class="plan-name" lang="en" dir="ltr">Light</div>
       <div class="plan-price">
         <span class="amount">5</span>
         <span class="currency">$ دولار</span>
@@ -861,7 +892,7 @@ body::before {
     <div class="plan popular" data-plan="pro" data-lt-click="2">
       <div class="popular-badge">⭐ الأكثر طلباً</div>
       <div class="plan-check">✓</div>
-      <div class="plan-name">الاحترافي</div>
+      <div class="plan-name" lang="en" dir="ltr">Pro</div>
       <div class="plan-price">
         <span class="amount">12</span>
         <span class="currency">$ دولار</span>
@@ -875,7 +906,7 @@ body::before {
 
     <div class="plan" data-plan="advanced" data-lt-click="3">
       <div class="plan-check">✓</div>
-      <div class="plan-name">المتقدم</div>
+      <div class="plan-name" lang="en" dir="ltr">Ultra</div>
       <div class="plan-price">
         <span class="amount">35</span>
         <span class="currency">$ دولار</span>
@@ -941,7 +972,7 @@ body::before {
         </div>
         <div class="summary-row">
           <span>الخطة المختارة</span>
-          <span class="val-accent" id="summaryPlan">المبتدئ — 50 مقارنات</span>
+          <span class="val-accent" id="summaryPlan">Light — 50 مقارنات</span>
         </div>
         <div class="summary-row total">
           <span>الإجمالي</span>
@@ -992,8 +1023,10 @@ body::before {
               <a id="nowOpenSolanaWallet" hidden>افتح Phantom أو محفظة Solana</a>
               <a id="nowOpenTrustWallet" hidden>افتح Trust Wallet</a>
             </div>
-            <button id="nowCopy" class="crypto-text-button" type="button">نسخ العنوان</button>
-            <button id="nowCopyAmount" class="crypto-text-button now-mobile-action" type="button">نسخ المبلغ</button>
+            <div class="crypto-copy-actions">
+              <button id="nowCopy" class="crypto-text-button" type="button">نسخ العنوان</button>
+              <button id="nowCopyAmount" class="crypto-text-button" type="button">نسخ المبلغ</button>
+            </div>
             <canvas id="directPhoneCanvas" aria-label="رمز عنوان الإيداع" hidden></canvas>
             <button id="nowToggleQr" class="crypto-text-button" type="button" aria-pressed="false" hidden>عرض رمز العنوان فقط</button>
             <p class="crypto-qr-caption">تنتهي صلاحية الفاتورة الساعة <bdi id="nowExpires" dir="ltr"></bdi></p>
@@ -1061,7 +1094,7 @@ body::before {
           </div>
           <div class="wa-step">
             <div class="step-num">3</div>
-            <div class="step-text">بعد التأكيد سيتم تفعيل خطة <span class="highlight" id="stepPlanLabel">المبتدئ</span> مباشرةً على حسابك</div>
+            <div class="step-text">بعد التأكيد سيتم تفعيل خطة <span class="highlight" id="stepPlanLabel">Light</span> مباشرةً على حسابك</div>
           </div>
         </div>
         <div class="wa-msg-preview">
@@ -1174,7 +1207,7 @@ body::before {
 
 <script src="config.js"></script>
 <script src="nowpayments-inline.js?v=6"></script>
-<script src="pricing-2.js?v=pricing-10000-35"></script>
+<script src="pricing-2.js?v=plan-labels-1"></script>
 
 <script src="pricing-events.js"></script>
 </body>
