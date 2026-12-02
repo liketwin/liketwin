@@ -824,7 +824,7 @@ html.auth-in .mobile-menu-link.dash { display: flex; }
 </style>
 <link rel="stylesheet" href="faq.css?v=5">
   <link rel="stylesheet" href="/feedback-social.css">
-<link rel="stylesheet" href="/brand.css?v=1">
+<link rel="stylesheet" href="/brand.css?v=2">
 </head>
 <body>
 
@@ -1213,7 +1213,7 @@ html.auth-in .mobile-menu-link.dash { display: flex; }
 
 <footer class="footer">
   <div class="footer-content">
-    <span class="footer-copy"><i class="fa-solid fa-copyright"></i> 2026 LIKETWIN</span>
+    <span class="footer-copy"><i class="fa-solid fa-copyright"></i> 2027 LIKETWIN</span>
     <span class="footer-sep">|</span>
     <a href="/privacy" class="footer-link">سياسة الخصوصية</a>
     <span class="footer-sep">|</span>
@@ -1233,8 +1233,7 @@ html.auth-in .mobile-menu-link.dash { display: flex; }
   <button type="button" class="lt-dialog-close" aria-label="إغلاق" data-lt-close><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
   <h2 id="feedbackTitle">رأيك يهمنا</h2>
   <form id="ltFeedbackForm" action="/api/feedback" method="post">
-    <label for="ltFeedbackMessage">ما رأيك في تجربتك؟</label>
-    <textarea id="ltFeedbackMessage" name="message" maxlength="1500" rows="5" required autofocus></textarea>
+    <textarea id="ltFeedbackMessage" aria-label="رأيك" name="message" maxlength="1500" rows="5" required autofocus></textarea>
     <div hidden><input type="text" name="website" autocomplete="off" tabindex="-1"></div>
     <button class="lt-feedback-send" type="submit">إرسال الرأي</button>
   </form>

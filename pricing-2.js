@@ -35,6 +35,7 @@ let freeActivated = false;
 
 let paypalSdkPromise = null;
 let paypalButtonsInstance = null;
+let paypalGuestCardInstance = null;
 let paypalCardFieldsInstance = null;
 let paypalRenderSequence = 0;
 
@@ -64,9 +65,8 @@ async function loadPayPalSdk() {
             const tokenResponse = await fetch(`${CONFIG.API}/api/payments/paypal/client-token`, { credentials: "include", cache: "no-store" });
             const tokenData = await tokenResponse.json();
             if (tokenResponse.ok && tokenData.status === "ok" && tokenData.client_token) clientToken = tokenData.client_token;
-            else paypalCardFieldsNote(tokenData.message || "حقول البطاقة المباشرة غير متاحة لهذا الحساب حالياً. يمكنك الدفع عبر PayPal.");
         } catch (_) {
-            paypalCardFieldsNote("تعذر تجهيز حقول البطاقة. يمكنك الدفع عبر PayPal أو استخدام واتساب.");
+            clientToken = null;
         }
 
         await new Promise((resolve, reject) => {
@@ -174,6 +174,9 @@ async function completePayPalOrder(data) {
 
 async function renderPayPalButtons() {
     const target = document.getElementById("paypalButtons");
+    const guestRow = document.getElementById("paypalGuestCardRow");
+    const guestTarget = document.getElementById("paypalGuestCardButton");
+    const accountLabel = document.getElementById("paypalAccountLabel");
     if (!target || !getUserId() || selectedPlanKey === "free") return;
     const sequence = ++paypalRenderSequence;
     paypalMessage("");
@@ -182,21 +185,35 @@ async function renderPayPalButtons() {
         const loaded = await loadPayPalSdk();
         const sdk = loaded.sdk;
         if (sequence !== paypalRenderSequence) return;
-        if (paypalButtonsInstance) { try { await paypalButtonsInstance.close(); } catch (_) {} paypalButtonsInstance = null; }
+        const previousButtons = [paypalButtonsInstance, paypalGuestCardInstance];
+        paypalButtonsInstance = paypalGuestCardInstance = null;
+        for (const button of previousButtons) {
+            if (button) { try { await button.close(); } catch (_) {} }
+        }
+        if (sequence !== paypalRenderSequence) return;
+        guestTarget.replaceChildren();
+        guestRow.hidden = true;
+        target.hidden = true;
+        accountLabel.hidden = true;
         target.replaceChildren();
-        let paypalButtonEligible = false;
         paypalButtonsInstance = sdk.Buttons({
+            fundingSource: sdk.FUNDING.PAYPAL,
             style: { layout: "vertical", shape: "rect", label: "paypal", height: 48 },
             createOrder: () => createPayPalOrder("paypal"),
             onApprove: completePayPalOrder,
             onCancel: () => paypalMessage("أُلغيت عملية الدفع. لم يتم تفعيل الخطة."),
             onError: error => paypalMessage(error && error.message ? error.message : "تعذر إكمال الدفع. لم يتم تفعيل الخطة.")
         });
-        paypalButtonEligible = await paypalButtonsInstance.isEligible();
-        if (paypalButtonEligible) await paypalButtonsInstance.render(target);
+        const paypalButtonEligible = paypalButtonsInstance.isEligible();
+        if (paypalButtonEligible) {
+            target.hidden = false;
+            await paypalButtonsInstance.render(target);
+        }
+        if (sequence !== paypalRenderSequence) return;
 
         const cardForm = document.getElementById("paypalCardForm");
         const cardSubmit = document.getElementById("paypalCardSubmit");
+        cardForm?.classList.remove("visible");
         const cardFieldsMarkupReady = !!(cardForm && cardSubmit
             && document.getElementById("paypalCardName")
             && document.getElementById("paypalCardNumber")
@@ -210,15 +227,20 @@ async function renderPayPalButtons() {
             });
             if (paypalCardFieldsInstance.isEligible()) {
                 const style = { input: { "font-size": "16px", "font-family": "Tajawal, sans-serif", color: "#e8eefc" }, ".invalid": { color: "#ff8b8b" } };
-                await Promise.all([
-                    paypalCardFieldsInstance.NameField({ style }).render("#paypalCardName"),
-                    paypalCardFieldsInstance.NumberField({ style }).render("#paypalCardNumber"),
-                    paypalCardFieldsInstance.ExpiryField({ style }).render("#paypalCardExpiry"),
-                    paypalCardFieldsInstance.CVVField({ style }).render("#paypalCardCvv")
-                ]);
+                let fieldsRendered = false;
+                try {
+                    await Promise.all([
+                        paypalCardFieldsInstance.NameField({ style }).render("#paypalCardName"),
+                        paypalCardFieldsInstance.NumberField({ style }).render("#paypalCardNumber"),
+                        paypalCardFieldsInstance.ExpiryField({ style }).render("#paypalCardExpiry"),
+                        paypalCardFieldsInstance.CVVField({ style }).render("#paypalCardCvv")
+                    ]);
+                    fieldsRendered = true;
+                } catch (_) {
+                    // Use the hosted card button if embedded fields cannot render.
+                }
                 if (sequence !== paypalRenderSequence) return;
-                cardForm.classList.add("visible");
-                paypalCardFieldsNote("بيانات البطاقة تُدخل في حقول PayPal الآمنة.", true);
+                cardForm.classList.toggle("visible", fieldsRendered);
                 cardSubmit.onclick = async () => {
                     cardSubmit.disabled = true;
                     paypalMessage("");
@@ -226,17 +248,28 @@ async function renderPayPalButtons() {
                     catch (error) { paypalMessage(error && error.message ? error.message : "تحقق من بيانات البطاقة ثم حاول مجدداً."); }
                     finally { cardSubmit.disabled = false; }
                 };
-            } else {
-                if (cardForm) cardForm.classList.remove("visible");
-                paypalCardFieldsNote("حقول البطاقة المباشرة غير متاحة لهذا الحساب أو البلد. يمكنك تجربة زر PayPal.");
             }
-        } else {
-            if (cardForm) cardForm.classList.remove("visible");
-            paypalCardFieldsNote(loaded.cardFieldsEnabled
-                ? "تعذر عرض حقول البطاقة في هذه الصفحة. يمكنك الدفع عبر زر PayPal أو واتساب."
-                : "لم تُفعّل حقول البطاقة لهذا التطبيق بعد. يمكنك الدفع عبر PayPal أو واتساب.");
         }
-        if (!paypalButtonEligible && !(cardForm && cardForm.classList.contains("visible"))) {
+        if (sequence !== paypalRenderSequence) return;
+        paypalCardFieldsNote("", false);
+        const directCardVisible = !!cardForm?.classList.contains("visible");
+        if (!directCardVisible) {
+            paypalGuestCardInstance = sdk.Buttons({
+                fundingSource: sdk.FUNDING.CARD,
+                style: { layout: "horizontal", shape: "rect", height: 48 },
+                createOrder: () => createPayPalOrder("paypal"),
+                onApprove: completePayPalOrder,
+                onCancel: () => paypalMessage("أُلغيت عملية الدفع. لم يتم تفعيل الخطة."),
+                onError: error => paypalMessage(error?.message || "تعذر إتمام الدفع بالبطاقة.")
+            });
+            if (paypalGuestCardInstance.isEligible()) {
+                guestRow.hidden = false;
+                await paypalGuestCardInstance.render(guestTarget);
+            }
+        }
+        if (sequence !== paypalRenderSequence) return;
+        accountLabel.hidden = !paypalButtonEligible || (!directCardVisible && guestRow.hidden);
+        if (!paypalButtonEligible && !directCardVisible && guestRow.hidden) {
             paypalMessage("خيارات الدفع المباشر غير متاحة لهذا الحساب حالياً. يمكنك استخدام واتساب.");
         }
     } catch (error) {

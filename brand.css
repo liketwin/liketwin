@@ -38,3 +38,7 @@
   outline-offset: 4px;
   border-radius: 10px;
 }
+@media (min-width: 801px) and (hover: hover) and (pointer: fine) {
+  .lt-brand-mark { width: 50px; height: 50px; }
+  .lt-brand-mark img { width: 44px; height: 44px; }
+}

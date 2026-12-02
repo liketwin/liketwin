@@ -401,8 +401,26 @@ body::before {
 .paypal-card-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:6px; }
 .paypal-card-head h3 { font-size:1rem; color:var(--text); font-weight:800; }
 .paypal-mark { color:#79aaff; font-size:.78rem; font-weight:800; direction:ltr; }
-.paypal-note { color:var(--text3); font-size:.78rem; line-height:1.6; margin-bottom:14px; }
-#paypalButtons { min-height:42px; }
+#paypalButtons { min-height: 42px; }
+#paypalButtons[hidden], #paypalGuestCardRow[hidden], #paypalAccountLabel[hidden] { display: none; }
+.paypal-card-action {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.paypal-card-action > .paypal-card-submit { margin: 0; min-height: 44px; }
+.paypal-card-form .paypal-card-action { margin-top: 8px; }
+.paypal-card-marks {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  line-height: 1;
+  font-size: 23px;
+}
+.paypal-card-marks .fa-cc-visa { color: #c5dcff; }
+.paypal-card-marks .fa-cc-mastercard { color: #f3c482; }
 #paypalCardFieldsNote { display:none; color:#e8f6ff; background:#163449; border:1px solid #46718a; border-radius:10px; padding:9px 12px; font-size:.9rem; font-weight:700; line-height:1.6; margin:10px 0; }
 .payment-alternative { margin-top:8px; padding:16px; border-radius:14px; border:1px solid #37755c; background:#112c24; color:#edfdf4; }
 .payment-alternative h3 { margin:0 0 5px; font-size:1rem; }
@@ -645,7 +663,7 @@ body::before {
   .footer-content { justify-content: center; gap: 10px; }
 }
 </style>
-<link rel="stylesheet" href="/brand.css?v=1">
+<link rel="stylesheet" href="/brand.css?v=2">
 <link rel="stylesheet" href="/checkout-crypto.css?v=1">
 </head>
 <body>
@@ -854,7 +872,6 @@ body::before {
           <h3 id="paypalTitle">الدفع الآمن بالبطاقة أو PayPal</h3>
           <span class="paypal-mark">PayPal</span>
         </div>
-        <p class="paypal-note">أدخل بيانات البطاقة في حقول PayPal الآمنة، أو تابع باستخدام حساب PayPal.</p>
         <div id="paypalCardFieldsNote" class="visible" role="status">جارٍ تجهيز حقول البطاقة الآمنة من PayPal…</div>
         <div class="paypal-card-form" id="paypalCardForm">
           <h4>الدفع ببطاقة Visa أو Mastercard</h4>
@@ -862,10 +879,23 @@ body::before {
           <div class="paypal-card-field-wrap"><label>رقم البطاقة</label><div class="paypal-card-field" id="paypalCardNumber"></div></div>
           <div class="paypal-card-field-wrap"><label>تاريخ الانتهاء</label><div class="paypal-card-field" id="paypalCardExpiry"></div></div>
           <div class="paypal-card-field-wrap"><label>رمز الأمان CVV</label><div class="paypal-card-field" id="paypalCardCvv"></div></div>
-          <button class="paypal-card-submit" id="paypalCardSubmit" type="button">ادفع بالبطاقة</button>
+          <div class="paypal-card-action">
+            <button class="paypal-card-submit" id="paypalCardSubmit" type="button">ادفع بالبطاقة</button>
+            <span class="paypal-card-marks" role="img" aria-label="Visa وMastercard" dir="ltr">
+              <i class="fa-brands fa-cc-visa" aria-hidden="true"></i>
+              <i class="fa-brands fa-cc-mastercard" aria-hidden="true"></i>
+            </span>
+          </div>
         </div>
-        <div class="paypal-method-separator"><span>أو ادفع بحساب PayPal</span></div>
-        <div id="paypalButtons" aria-label="خيارات الدفع عبر PayPal"></div>
+        <div id="paypalGuestCardRow" class="paypal-card-action" hidden>
+          <div id="paypalGuestCardButton" aria-label="الدفع ببطاقة خصم أو ائتمان"></div>
+          <span class="paypal-card-marks" role="img" aria-label="Visa وMastercard" dir="ltr">
+              <i class="fa-brands fa-cc-visa" aria-hidden="true"></i>
+              <i class="fa-brands fa-cc-mastercard" aria-hidden="true"></i>
+            </span>
+        </div>
+        <div id="paypalAccountLabel" class="paypal-method-separator" hidden><span>أو ادفع بحساب PayPal</span></div>
+        <div id="paypalButtons" aria-label="الدفع بحساب PayPal" hidden></div>
         <div class="paypal-error" id="paypalError" role="alert"></div>
         <div class="paypal-success" id="paypalSuccess" role="status">تم الدفع وتفعيل خطتك بنجاح.</div>
       </div>
@@ -1066,7 +1096,7 @@ body::before {
 
 <footer class="footer">
   <div class="footer-content">
-    <span class="footer-copy"><i class="fa-solid fa-copyright"></i> 2026 LIKETWIN</span>
+    <span class="footer-copy"><i class="fa-solid fa-copyright"></i> 2027 LIKETWIN</span>
     <a href="/privacy" class="footer-link">سياسة الخصوصية</a>
     <span class="footer-sep">|</span>
     <a href="https://wa.me/212603074384" target="_blank" rel="noopener noreferrer" class="footer-wa">
@@ -1081,7 +1111,7 @@ body::before {
 
 <script src="config.js"></script>
 <script src="nowpayments-inline.js?v=6"></script>
-<script src="pricing-2.js?v=plan-labels-1"></script>
+<script src="pricing-2.js?v=payment-ui-2027"></script>
 
 <script src="pricing-events.js"></script>
 </body>
