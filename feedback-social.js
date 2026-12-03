@@ -1,8 +1,4 @@
 (() => {
-    const accounts = {
-        facebook: "",
-        tiktok: "",
-    };
     const form = document.getElementById("ltFeedbackForm");
     const message = document.getElementById("ltFeedbackMessage");
     const status = document.getElementById("ltFeedbackStatus");
@@ -23,23 +19,6 @@
     document.querySelectorAll("[data-lt-close]").forEach(button => {
         button.addEventListener("click", () => button.closest("dialog").close());
     });
-
-    for (const [network, address] of Object.entries(accounts)) {
-        if (!address) continue;
-        let url;
-        try {
-            url = new URL(address);
-        } catch {
-            continue;
-        }
-        if (url?.protocol !== "https:" || url.username || url.password ||
-            ![network + ".com", "www." + network + ".com"].includes(url.hostname) ||
-            url.pathname === "/") continue;
-        const link = document.querySelector(`[data-lt-social="${network}"]`);
-        link.href = url.href;
-        link.hidden = false;
-        document.querySelector(`[data-lt-placeholder="${network}"]`).hidden = true;
-    }
 
     form.addEventListener("submit", async event => {
         event.preventDefault();
