@@ -1,19 +1,19 @@
 const PLAN_DISPLAY = {
     free: {label: "المجاني", price: 0, comparisons: 5, cls: "starter"},
     starter: {
-        label: "المبتدئ",
+        label: "Light",
         price: 5,
         comparisons: 50,
         cls: "starter"
     },
     pro: {
-        label: "الاحترافي",
+        label: "Pro",
         price: 12,
         comparisons: 150,
         cls: "pro"
     },
     advanced: {
-        label: "المتقدم",
+        label: "Ultra",
         price: 35,
         comparisons: 500,
         cls: "advanced"

@@ -11,17 +11,17 @@ const PLAN_DATA = {
         cls: "plan-starter"
     },
     starter: {
-        label: "المبتدئ",
+        label: "Light",
         comparisons: 50,
         cls: "plan-starter"
     },
     pro: {
-        label: "الاحترافي",
+        label: "Pro",
         comparisons: 150,
         cls: "plan-pro"
     },
     advanced: {
-        label: "المتقدم",
+        label: "Ultra",
         comparisons: 500,
         cls: "plan-advanced"
     }
