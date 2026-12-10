@@ -216,10 +216,14 @@ function updateSubscribeButton(user) {
 
 let scanAccount = null;
 let accountCheckVersion = 0;
+let scanSessionVerified = false;
+let sessionRetryTimer = null;
+let sessionRetryDelay = 2000;
 
 async function checkUserStatus() {
     const version = ++accountCheckVersion;
     const html = document.documentElement;
+    scanSessionVerified = false;
     let unauthenticated = false;
     try {
         const res = await fetch(`${CONFIG.API}/get_user_info`, {
@@ -229,10 +233,13 @@ async function checkUserStatus() {
             headers: authHeaders()
         });
         unauthenticated = res.status === 401;
-        const data = await res.json();
+        const data = unauthenticated ? null : await res.json();
         if (version !== accountCheckVersion) return false;
         if (res.ok && data.status === "ok" && typeof data.user?.user_id === "string" && data.user.user_id) {
             setScanAccount(data.user.user_id);
+            scanSessionVerified = true;
+            sessionRetryDelay = 2000;
+            clearTimeout(sessionRetryTimer);
             html.classList.remove("auth-out");
             html.classList.add("auth-in");
             try {
@@ -254,8 +261,20 @@ async function checkUserStatus() {
         }
     } catch (e) {}
     if (version !== accountCheckVersion) return false;
-    setScanAccount(null, unauthenticated);
-    if (unauthenticated) clearScanState();
+    // A network failure, timeout, throttling or malformed response is not logout.
+    // Preserve the account and in-flight job; keep private results hidden until verified.
+    if (!unauthenticated) {
+        clearTimeout(sessionRetryTimer);
+        if (!document.hidden) {
+            sessionRetryTimer = setTimeout(() => void revalidateScanSession(), sessionRetryDelay);
+            sessionRetryDelay = Math.min(sessionRetryDelay * 2, 15000);
+        }
+        return false;
+    }
+    clearTimeout(sessionRetryTimer);
+    sessionRetryDelay = 2000;
+    setScanAccount(null);
+    clearScanState();
     html.classList.remove("auth-in");
     html.classList.add("auth-out");
     try {
@@ -267,7 +286,7 @@ async function checkUserStatus() {
     try {
         localStorage.setItem("lt_upload", "locked");
     } catch (e) {}
-    return true;
+    return false;
 }
 
 const BUSY_MESSAGE = "يوجد ضغط حاليًا على الخدمة، حاول لاحقًا من فضلك.";
@@ -1110,7 +1129,14 @@ document.addEventListener("ended", function(e) {
 }, true);
 
 async function runAnalysis(file) {
-    if (!file || busy || !scanAccount) return;
+    if (!file || busy) return;
+    if (!scanSessionVerified) {
+        // Do not submit new comparisons under an unverified account.
+        void revalidateScanSession();
+        alert("جاري التحقق من جلسة حسابك، حاول مجددًا بعد لحظات.");
+        return;
+    }
+    if (!scanAccount) return;
     const account = scanAccount;
     lastSubmittedFile = file;
     document.querySelector("#vLoad p").textContent = "جاري رفع الصوت وإرسال المقارنة...";
@@ -1195,6 +1221,7 @@ function hidePrivateResults() {
 }
 
 async function revalidateScanSession() {
+    clearTimeout(sessionRetryTimer);
     hidePrivateResults();
     if (!await checkUserStatus()) return;
     if (scanAccount && !scanStateRestored) {
@@ -1205,7 +1232,10 @@ async function revalidateScanSession() {
 }
 
 document.addEventListener("visibilitychange", () => {
-    if (document.hidden) hidePrivateResults();
+    if (document.hidden) {
+        clearTimeout(sessionRetryTimer);
+        hidePrivateResults();
+    }
     else void revalidateScanSession();
 });
 window.addEventListener("pagehide", hidePrivateResults);
