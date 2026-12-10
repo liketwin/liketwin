@@ -1,3 +1,4 @@
+const paypalCspNonce = document.currentScript?.nonce || "";
 const PHONE = "2120603074384";
 
 const PLAN_DISPLAY = {
@@ -80,6 +81,10 @@ async function loadPayPalSdk() {
             });
             script.src = `https://www.paypal.com/sdk/js?${params.toString()}`;
             if (clientToken) script.setAttribute("data-client-token", clientToken);
+            if (paypalCspNonce) {
+                script.nonce = paypalCspNonce;
+                script.setAttribute("data-csp-nonce", paypalCspNonce);
+            }
             script.async = true;
             script.onload = resolve;
             script.onerror = () => reject(new Error("تعذر تحميل بوابة PayPal. تحقق من اتصالك ثم حاول مجدداً."));
