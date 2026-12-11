@@ -1,5 +1,11 @@
 const PLAN_DISPLAY = {
     free: {label: "المجاني", price: 0, comparisons: 5, cls: "starter"},
+    mini: {
+        label: "Mini",
+        price: 2,
+        comparisons: 15,
+        cls: "starter"
+    },
     starter: {
         label: "Light",
         price: 5,

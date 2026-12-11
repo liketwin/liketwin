@@ -10,6 +10,11 @@ const PLAN_DATA = {
         comparisons: 5,
         cls: "plan-starter"
     },
+    mini: {
+        label: "Mini",
+        comparisons: 15,
+        cls: "plan-starter"
+    },
     starter: {
         label: "Light",
         comparisons: 50,

@@ -2,6 +2,11 @@ const paypalCspNonce = document.currentScript?.nonce || "";
 const PHONE = "2120603074384";
 
 const PLAN_DISPLAY = {
+    mini: {
+        label: "Mini",
+        price: 2,
+        comparisons: 15
+    },
     starter: {
         label: "Light",
         price: 5,
