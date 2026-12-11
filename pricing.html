@@ -92,9 +92,15 @@ body::before {
   display: inline-flex; align-items: center; gap: 10px;
   background: var(--surface); border: 1px solid var(--border); border-radius: 50px;
   padding: 8px 16px; margin-top: 14px;
+  height: 36px; max-width: 100%;
 }
 .user-badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px rgba(72,187,120,0.5); flex-shrink: 0; }
-.user-badge-text { font-size: 0.82rem; color: var(--text2); }
+/* Keep space above the cards while the session is loading. */
+.user-badge[hidden] { display: inline-flex; visibility: hidden; }
+.user-badge-text {
+  font-size: 0.82rem; color: var(--text2);
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 .user-badge-text strong { color: var(--accent2); }
 
 .login-banner {
@@ -739,7 +745,7 @@ body::before {
   <div class="page-head">
     <h1>اختر خطتك</h1>
     <p>رصيد بلا تاريخ انتهاء، ادفع مقابل ما تستهلكه فقط.</p>
-    <div class="user-badge" id="userBadge" style="display:none;">
+    <div class="user-badge" id="userBadge" hidden>
       <div class="user-badge-dot"></div>
       <div class="user-badge-text">مرحباً، <strong id="badgeEmail">—</strong></div>
     </div>
@@ -1187,7 +1193,7 @@ body::before {
 
 <script src="config.js"></script>
 <script src="nowpayments-inline.js?v=6"></script>
-<script src="pricing-2.js?v=pricing-mini-20261211"></script>
+<script src="pricing-2.js?v=pricing-stable-20261211"></script>
 
 <script src="pricing-events.js"></script>
 </body>

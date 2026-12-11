@@ -478,11 +478,11 @@ async function initPage() {
     const userId = getUserId();
     if (!userId) {
         document.getElementById("sectionNotAuth").classList.add("visible");
-        document.getElementById("userBadge").style.display = "none";
+        document.getElementById("userBadge").hidden = true;
     } else {
         document.getElementById("sectionNotAuth").style.display = "none";
         document.getElementById("sectionBeforeSubmit").style.display = "flex";
-        document.getElementById("userBadge").style.display = "inline-flex";
+        document.getElementById("userBadge").hidden = false;
         document.getElementById("badgeEmail").textContent = getDisplayLabel();
         document.getElementById("summaryEmail").textContent = getDisplayLabel();
     }
