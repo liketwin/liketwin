@@ -25,7 +25,7 @@ export async function onRequest(context) {
     if (request.method === "HEAD") return secured;
     const handler = {element(element) { element.setAttribute("nonce", nonce); }};
     return new HTMLRewriter()
-        .on('script[src="pricing-2.js?v=payment-csp-20261210"]', handler)
-        .on('script[src="pricing_ended-2.js?v=payment-csp-20261210"]', handler)
+        .on('script[src="pricing-2.js"], script[src^="pricing-2.js?"]', handler)
+        .on('script[src="pricing_ended-2.js"], script[src^="pricing_ended-2.js?"]', handler)
         .transform(secured);
 }
