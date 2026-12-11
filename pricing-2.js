@@ -1,5 +1,5 @@
 const paypalCspNonce = document.currentScript?.nonce || "";
-const PHONE = "2120603074384";
+const PHONE = "212701660933";
 
 const PLAN_DISPLAY = {
     mini: {

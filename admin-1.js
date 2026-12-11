@@ -1,6 +1,6 @@
 let ADMIN_AUTHENTICATED = false;
 
-const PHONE = "212603074384";
+const PHONE = "212701660933";
 
 const PAGE_SIZE = 15;
 
