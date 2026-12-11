@@ -674,6 +674,48 @@ body::before {
   .footer { justify-content: center; text-align: center; padding: 10px 12px; }
   .footer-content { justify-content: center; gap: 10px; }
 }
+.free-price { margin-top: 8px; }
+@media (min-width: 561px) {
+  .plan:hover,
+  .plan.selected,
+  .plan-free:hover {
+    transform: none;
+  }
+  .plan[data-plan="mini"] > .plan-name,
+  .plan-popular-head {
+    min-height: 64px;
+    padding-top: 0;
+  }
+  .plan[data-plan="mini"] > .plan-name {
+    display: flex;
+    align-items: flex-end;
+  }
+  .plan-popular-head {
+    flex-flow: column nowrap;
+    align-items: stretch;
+    justify-content: flex-end;
+  }
+  .plan-popular-head .plan-check {
+    position: absolute;
+  }
+  .popular-badge {
+    align-self: flex-start;
+    max-width: calc(100% - 20px);
+    margin-inline-start: 20px;
+  }
+  .plan-popular-head .plan-name {
+    flex: none;
+  }
+}
+
+@media (min-width: 1111px) {
+  .active-free-state { gap: 18px; }
+  .free-plan-head { min-height: 64px; }
+  .free-price { margin-top: 0; }
+  .free-price .amount { font-size: 2.4rem; }
+}
+
+
 </style>
 <link rel="stylesheet" href="/brand.css?v=2">
 <link rel="stylesheet" href="/checkout-crypto.css?v=1">
@@ -709,9 +751,11 @@ body::before {
       <div class="plan-free-inner">
 
         <div class="active-free-state" id="activeFreeState">
-          <div class="free-badge"><i class="fa-solid fa-gift"></i> مجانًا لأول 10,000 شخص</div>
+          <div class="free-plan-head">
+            <div class="free-badge"><i class="fa-solid fa-gift"></i> مجانًا لأول 10,000 شخص</div>
+          </div>
           <div>
-            <div class="free-price" style="margin-top:8px;">
+            <div class="free-price">
               <span class="amount">0</span>
               <span class="currency">$ دولار</span>
             </div>
