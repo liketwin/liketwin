@@ -187,8 +187,9 @@ function renderDashboard(userData) {
     if (remaining <= 0) {
         alertEl.style.display = "flex";
         alertEl.className = "alert-banner no-credits";
-        const icon = document.createElement("span");
-        icon.textContent = "⚠️";
+        const icon = document.createElement("i");
+        icon.className = "fa-solid fa-triangle-exclamation";
+        icon.setAttribute("aria-hidden", "true");
         const txt = document.createTextNode(" نفدت جميع محاولاتك. ");
         const link = document.createElement("a");
         link.href = "/pricing";
@@ -199,8 +200,9 @@ function renderDashboard(userData) {
         alertEl.style.display = "flex";
         alertEl.className = "alert-banner low-credits";
         const safeRemaining = parseInt(remaining) || 0;
-        const icon = document.createElement("span");
-        icon.textContent = "🔔";
+        const icon = document.createElement("i");
+        icon.className = "fa-solid fa-bell";
+        icon.setAttribute("aria-hidden", "true");
         const pre = document.createTextNode(" تبقّى لك ");
         const strong = document.createElement("strong");
         strong.textContent = safeRemaining;
@@ -228,7 +230,7 @@ function renderDashboard(userData) {
     badgeSpan.className = "plan-badge " + (planMeta.cls || "starter");
     badgeSpan.textContent = planMeta.label || "";
     planBadge.replaceChildren(badgeSpan);
-    document.getElementById("planStatus").innerHTML = remaining > 0 ? `<span style="color:var(--success);font-weight:700;">✓ نشط</span>` : `<span style="color:var(--error);font-weight:700;">✗ منتهٍ</span>`;
+    document.getElementById("planStatus").innerHTML = remaining > 0 ? `<span style="color:var(--success);font-weight:700;"><i class="fa-solid fa-check" aria-hidden="true"></i> نشط</span>` : `<span style="color:var(--error);font-weight:700;"><i class="fa-solid fa-xmark" aria-hidden="true"></i> منتهٍ</span>`;
     document.getElementById("planTotal").textContent = total + " مقارنة";
     document.getElementById("planUsed").textContent = used + " مقارنة";
     document.getElementById("planRemaining").textContent = remaining + " مقارنة";

@@ -22,7 +22,7 @@
 
 .lt-faq-button[hidden] { display: none; }
 
-.lt-faq-help-icon { width: 25px; height: 25px; display: block; }
+.lt-faq-help-icon { width: 25px; font-size: 21px; text-align: center; }
 
 .lt-faq-button:hover {
   transform: translateY(-2px);
@@ -136,7 +136,7 @@
 
 .lt-faq-close:hover { color: var(--error); background: rgba(245, 101, 101, 0.1); border-color: rgba(245, 101, 101, 0.25); }
 
-.lt-faq-close svg { width: 18px; height: 18px; }
+.lt-faq-close .fa-xmark { font-size: 18px; }
 
 /* ---------- القائمة ---------- */
 .lt-faq-list {
@@ -178,7 +178,8 @@
   box-sizing: border-box;
   width: 30px;
   height: 30px;
-  padding: 7px;
+  display: grid; place-items: center;
+  font-size: 13px;
   border: 1px solid var(--border);
   border-radius: 50%;
   background: rgba(79, 142, 247, 0.08);
@@ -234,7 +235,7 @@
   .lt-faq-header h2::before { height: 20px; }
   .lt-faq-list { padding: 0 18px 14px; }
   .lt-faq-item > summary { gap: 12px; padding: 17px 0; font-size: 0.97rem; }
-  .lt-faq-symbol { width: 28px; height: 28px; padding: 6px; }
+  .lt-faq-symbol { width: 28px; height: 28px; }
   .lt-faq-answer { padding: 0 0 19px; padding-inline-end: 0; font-size: 0.94rem; line-height: 1.95; }
 }
 

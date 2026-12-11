@@ -763,7 +763,7 @@ function copyResult() {
     navigator.clipboard.writeText(text).then(() => {
         document.querySelectorAll(".head-btn.copy").forEach(btn => {
             btn.classList.add("copied");
-            btn.innerHTML = "<span>✅</span><span>تم!</span>";
+            btn.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i><span>تم!</span>';
             setTimeout(() => {
                 btn.classList.remove("copied");
                 btn.innerHTML = '<span><i class="fa-regular fa-copy"></i></span><span>نسخ النتائج</span>';
@@ -841,7 +841,11 @@ function showCopiedHint(platform) {
     const original = footer.textContent;
     const platformLabel = names[platform] || "";
     footer.style.color = "#48bb78";
-    footer.textContent = platformLabel ? `✅ تم نسخ النص — افتح ${platformLabel} والصقه` : "✅ تم نسخ النص";
+    const copiedIcon = document.createElement("i");
+    copiedIcon.className = "fa-solid fa-circle-check";
+    copiedIcon.setAttribute("aria-hidden", "true");
+    const message = platformLabel ? ` تم نسخ النص — افتح ${platformLabel} والصقه` : " تم نسخ النص";
+    footer.replaceChildren(copiedIcon, message);
     setTimeout(() => {
         footer.style.color = "";
         footer.textContent = original;

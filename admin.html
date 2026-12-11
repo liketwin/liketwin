@@ -424,6 +424,7 @@ td:last-child{padding-left:22px;}
 }
 </style>
 <link rel="stylesheet" href="/brand.css?v=2">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body>
 
@@ -459,26 +460,26 @@ td:last-child{padding-left:22px;}
   <nav class="sb-nav">
     <div class="sb-section-label">الإدارة</div>
     <button class="sb-item active" id="navOrders" data-lt-click="2">
-      <span class="sb-item-icon">📋</span> الطلبات
+      <span class="sb-item-icon"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></span> الطلبات
       <span class="sb-badge" id="pendingBadge" style="display:none;">0</span>
     </button>
     <button class="sb-item users-nav" id="navUsers" data-lt-click="3">
-      <span class="sb-item-icon">👥</span> لوحات المستخدمين
+      <span class="sb-item-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></span> لوحات المستخدمين
     </button>
     <div class="sb-sep"></div>
     <div class="sb-section-label">الموقع</div>
     <button class="sb-item" data-lt-click="4">
-      <span class="sb-item-icon">🌐</span> الرئيسية
+      <span class="sb-item-icon"><i class="fa-solid fa-globe" aria-hidden="true"></i></span> الرئيسية
     </button>
     <button class="sb-item" data-lt-click="5">
-      <span class="sb-item-icon">💳</span> الاشتراك
+      <span class="sb-item-icon"><i class="fa-solid fa-credit-card" aria-hidden="true"></i></span> الاشتراك
     </button>
     <button class="sb-item" data-lt-click="6">
-      <span class="sb-item-icon">📊</span> داشبورد المستخدم
+      <span class="sb-item-icon"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i></span> داشبورد المستخدم
     </button>
     <div class="sb-sep"></div>
     <button class="sb-item" data-lt-click="7" style="color:var(--error);">
-      <span class="sb-item-icon">🚪</span> خروج
+      <span class="sb-item-icon"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i></span> خروج
     </button>
   </nav>
   <div class="sb-footer">قارئ الصوت © 2025</div>
@@ -505,13 +506,13 @@ td:last-child{padding-left:22px;}
     <div class="view-section active" id="viewOrders">
       <div class="stats-row">
         <div class="stat-card" style="--stat-color:rgba(79,142,247,0.08)">
-          <div class="stat-icon">📦</div>
+          <div class="stat-icon"><i class="fa-solid fa-box" aria-hidden="true"></i></div>
           <div class="stat-label">إجمالي الطلبات</div>
           <div class="stat-value" id="statTotal">—</div>
           <div class="stat-sub">جميع الخطط</div>
         </div>
         <div class="stat-card" style="--stat-color:rgba(72,187,120,0.08)">
-          <div class="stat-icon">✅</div>
+          <div class="stat-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
           <div class="stat-label">مدفوعة</div>
           <div class="stat-value" id="statPaid">—</div>
           <div class="stat-sub" id="statRevenue">الإيرادات: —</div>
@@ -523,7 +524,7 @@ td:last-child{padding-left:22px;}
           <div class="stat-sub">بانتظار الدفع</div>
         </div>
         <div class="stat-card" style="--stat-color:rgba(245,101,101,0.08)">
-          <div class="stat-icon">❌</div>
+          <div class="stat-icon"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i></div>
           <div class="stat-label">ملغاة</div>
           <div class="stat-value" id="statCancelled">—</div>
           <div class="stat-sub">—</div>
@@ -535,7 +536,7 @@ td:last-child{padding-left:22px;}
           <input type="text" class="search-input" id="searchOrders"
             placeholder="ابحث بالاسم، الإيميل، أو رقم الطلب..."
             data-lt-input="8" />
-          <span class="search-icon">🔍</span>
+          <span class="search-icon"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span>
         </div>
         <select class="filter-select" id="filterStatus" data-lt-change="9">
           <option value="">كل الحالات</option>
@@ -550,8 +551,8 @@ td:last-child{padding-left:22px;}
           <option value="pro">Pro</option>
           <option value="advanced">Ultra</option>
         </select>
-        <button class="btn-refresh" data-lt-click="11">🔄 تحديث</button>
-        <button class="btn-export" data-lt-click="12">📥 تصدير</button>
+        <button class="btn-refresh" data-lt-click="11"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> تحديث</button>
+        <button class="btn-export" data-lt-click="12"><i class="fa-solid fa-download" aria-hidden="true"></i> تصدير</button>
       </div>
 
       <div class="table-card">
@@ -581,25 +582,25 @@ td:last-child{padding-left:22px;}
     <div class="view-section" id="viewUsers">
       <div class="stats-row">
         <div class="stat-card" style="--stat-color:rgba(167,139,250,0.08)">
-          <div class="stat-icon">👥</div>
+          <div class="stat-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></div>
           <div class="stat-label">إجمالي المستخدمين</div>
           <div class="stat-value" id="uStatTotal">—</div>
           <div class="stat-sub">لديهم خطة نشطة</div>
         </div>
         <div class="stat-card" style="--stat-color:rgba(72,187,120,0.08)">
-          <div class="stat-icon">🔊</div>
+          <div class="stat-icon"><i class="fa-solid fa-volume-high" aria-hidden="true"></i></div>
           <div class="stat-label">محاولات متبقية</div>
           <div class="stat-value" id="uStatRemaining">—</div>
           <div class="stat-sub">مجموع الكل</div>
         </div>
         <div class="stat-card" style="--stat-color:rgba(237,137,54,0.08)">
-          <div class="stat-icon">📊</div>
+          <div class="stat-icon"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i></div>
           <div class="stat-label">محاولات مستهلكة</div>
           <div class="stat-value" id="uStatUsed">—</div>
           <div class="stat-sub">مجموع الكل</div>
         </div>
         <div class="stat-card" style="--stat-color:rgba(245,101,101,0.08)">
-          <div class="stat-icon">⚠️</div>
+          <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></div>
           <div class="stat-label">محاولات نفدت</div>
           <div class="stat-value" id="uStatEmpty">—</div>
           <div class="stat-sub">بحاجة للتجديد</div>
@@ -611,7 +612,7 @@ td:last-child{padding-left:22px;}
           <input type="text" class="search-input" id="searchUsers"
             placeholder="ابحث بالبريد الإلكتروني..."
             data-lt-input="13" />
-          <span class="search-icon">🔍</span>
+          <span class="search-icon"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span>
         </div>
         <select class="filter-select" id="filterUserPlan" data-lt-change="14">
           <option value="">كل الخطط</option>
@@ -627,8 +628,8 @@ td:last-child{padding-left:22px;}
           <option value="low">منخفضة (&lt;20%)</option>
           <option value="ok">طبيعية</option>
         </select>
-        <button class="btn-refresh" data-lt-click="16">🔄 تحديث</button>
-        <button class="btn-export" data-lt-click="17">📥 تصدير</button>
+        <button class="btn-refresh" data-lt-click="16"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> تحديث</button>
+        <button class="btn-export" data-lt-click="17"><i class="fa-solid fa-download" aria-hidden="true"></i> تصدير</button>
       </div>
 
       <div class="table-card">
@@ -666,7 +667,7 @@ td:last-child{padding-left:22px;}
   <div class="modal" data-lt-click="19">
     <div class="modal-header">
       <div class="modal-title">تفاصيل الطلب</div>
-      <button class="modal-close" data-lt-click="20">✕</button>
+      <button class="modal-close" aria-label="إغلاق" data-lt-click="20"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
     <div class="modal-rows" id="orderModalRows"></div>
     <div class="modal-actions" id="orderModalActions"></div>
@@ -676,8 +677,8 @@ td:last-child{padding-left:22px;}
 <div class="modal-backdrop" id="userModal" data-lt-click="21">
   <div class="modal" data-lt-click="22" style="max-width:520px;">
     <div class="modal-header">
-      <div class="modal-title">⚙️ إدارة لوحة المستخدم</div>
-      <button class="modal-close" data-lt-click="23">✕</button>
+      <div class="modal-title"><i class="fa-solid fa-gear" aria-hidden="true"></i> إدارة لوحة المستخدم</div>
+      <button class="modal-close" aria-label="إغلاق" data-lt-click="23"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
 
     <div class="modal-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
@@ -696,7 +697,7 @@ td:last-child{padding-left:22px;}
     </div>
 
     <div class="edit-section">
-      <div class="edit-section-title">📋 تغيير الخطة</div>
+      <div class="edit-section-title"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> تغيير الخطة</div>
       <div class="edit-row">
         <label class="edit-label">اختر الخطة الجديدة</label>
         <select class="edit-select" id="uEditPlan">
@@ -713,7 +714,7 @@ td:last-child{padding-left:22px;}
     </div>
 
     <div class="edit-section">
-      <div class="edit-section-title">🔢 تعديل المحاولات المتبقية</div>
+      <div class="edit-section-title"><i class="fa-solid fa-hashtag" aria-hidden="true"></i> تعديل المحاولات المتبقية</div>
       <div class="edit-row">
         <label class="edit-label">تعيين عدد محدد للمحاولات المتبقية</label>
         <div class="credits-adjust">
@@ -726,22 +727,22 @@ td:last-child{padding-left:22px;}
         <div class="current-credits-hint">الرصيد الحالي: <strong id="uCurrentCreditsHint">—</strong> محاولة</div>
       </div>
       <button class="btn-modal btn-modal-paid" style="margin-top:4px;" data-lt-click="29">
-        ✓ تطبيق الرصيد
+        <i class="fa-solid fa-check" aria-hidden="true"></i> تطبيق الرصيد
       </button>
     </div>
 
     <div class="danger-zone">
-      <div class="danger-zone-title">⚠️ منطقة الخطر</div>
+      <div class="danger-zone-title"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> منطقة الخطر</div>
       <button class="btn-danger" data-lt-click="30">إعادة تعيين المستخدم (حذف الخطة والرصيد)</button>
     </div>
 
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast"><i class="fa-solid fa-circle-check toast-icon" aria-hidden="true"></i> <span class="toast-message"></span></div>
 
 <script src="config.js"></script>
-<script src="admin-1.js?v=pricing-contact-20261211"></script>
+<script src="admin-1.js?v=fa-icons-20261211"></script>
 <script src="admin-events.js"></script>
 </body>
 </html>

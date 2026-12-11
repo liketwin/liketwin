@@ -159,9 +159,9 @@ function renderOrdersTable() {
     const slice = filteredOrders.slice((ordersPage - 1) * PAGE_SIZE, ordersPage * PAGE_SIZE);
     document.getElementById("ordersCountBadge").textContent = `${total} طلب`;
     if (!slice.length) {
-        tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">لا توجد طلبات</div></div></td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="empty-icon"><i class="fa-solid fa-inbox" aria-hidden="true"></i></div><div class="empty-title">لا توجد طلبات</div></div></td></tr>`;
     } else {
-        tbody.innerHTML = slice.map((o, rowIndex) => `\n      <tr>\n        <td><span class="order-id-cell">${esc(o.id)}</span></td>\n        <td><span class="name-cell">${esc(o.name)}</span></td>\n        <td><span class="email-cell">${esc(o.account_email || o.email || "")}</span></td>\n        <td>${planBadge(o.plan, o.label)}</td>\n        <td><span class="price-cell">${Number(o.price)} $</span></td>\n        <td>${statusBadge(o.status)}</td>\n        <td><span class="date-cell">${fmtDate(o.created_at)}</span></td>\n        <td><div class="actions">\n          <button class="btn-action btn-view" data-order-action="view" data-row="${rowIndex}">عرض</button>\n          ${o.status === "pending" ? `<button class="btn-action btn-paid" data-order-action="paid" data-row="${rowIndex}">✓ مدفوع</button>` : ""}\n          ${o.status !== "cancelled" ? `<button class="btn-action btn-cancel" data-order-action="cancelled" data-row="${rowIndex}">إلغاء</button>` : ""}\n          <button class="btn-action btn-wa-small" data-order-action="wa" data-row="${rowIndex}">واتساب</button>\n        </div></td>\n      </tr>`).join("");
+        tbody.innerHTML = slice.map((o, rowIndex) => `\n      <tr>\n        <td><span class="order-id-cell">${esc(o.id)}</span></td>\n        <td><span class="name-cell">${esc(o.name)}</span></td>\n        <td><span class="email-cell">${esc(o.account_email || o.email || "")}</span></td>\n        <td>${planBadge(o.plan, o.label)}</td>\n        <td><span class="price-cell">${Number(o.price)} $</span></td>\n        <td>${statusBadge(o.status)}</td>\n        <td><span class="date-cell">${fmtDate(o.created_at)}</span></td>\n        <td><div class="actions">\n          <button class="btn-action btn-view" data-order-action="view" data-row="${rowIndex}">عرض</button>\n          ${o.status === "pending" ? `<button class="btn-action btn-paid" data-order-action="paid" data-row="${rowIndex}"><i class="fa-solid fa-check" aria-hidden="true"></i> مدفوع</button>` : ""}\n          ${o.status !== "cancelled" ? `<button class="btn-action btn-cancel" data-order-action="cancelled" data-row="${rowIndex}">إلغاء</button>` : ""}\n          <button class="btn-action btn-wa-small" data-order-action="wa" data-row="${rowIndex}">واتساب</button>\n        </div></td>\n      </tr>`).join("");
     }
     renderPagination("orders", total, pages, ordersPage, p => {
         ordersPage = p;
@@ -225,7 +225,7 @@ function renderUsersTable() {
     const slice = filteredUsers.slice((usersPage - 1) * PAGE_SIZE, usersPage * PAGE_SIZE);
     document.getElementById("usersCountBadge").textContent = `${total} مستخدم`;
     if (!slice.length) {
-        tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">👤</div><div class="empty-title">لا يوجد مستخدمون</div></div></td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon"><i class="fa-solid fa-user" aria-hidden="true"></i></div><div class="empty-title">لا يوجد مستخدمون</div></div></td></tr>`;
     } else {
         tbody.innerHTML = slice.map((u, rowIndex) => {
             const pd = PLAN_DATA[u.plan];
@@ -235,7 +235,7 @@ function renderUsersTable() {
             const pct = ttl > 0 ? Math.round(rem / ttl * 100) : 0;
             const barCls = rem === 0 ? "empty" : pct < 20 ? "low" : "";
             const numCls = rem === 0 ? "empty" : pct < 20 ? "low" : "good";
-            return `<tr>\n        <td><span class="email-cell">${esc(u.account_email || u.email || "")}</span></td>\n        <td>${u.plan ? planBadge(u.plan, pd ? pd.label : u.plan) : '<span class="plan-badge plan-none">بدون خطة</span>'}</td>\n        <td style="color:var(--gold2);font-weight:700;">${ttl || "—"}</td>\n        <td style="color:var(--warn);font-weight:700;">${pd ? used : "—"}</td>\n        <td class="credits-num ${numCls}" style="font-size:0.88rem;">${pd ? rem : "—"}</td>\n        <td>\n          ${pd ? `<div class="credits-cell">\n            <div class="credits-bar"><div class="credits-fill ${barCls}" style="width:${pct}%"></div></div>\n            <span class="credits-num ${numCls}" style="font-size:0.78rem;">${pct}%</span>\n          </div>` : "—"}\n        </td>\n        <td><div class="actions">\n          <button class="btn-action btn-edit-user" data-user-action="edit" data-row="${rowIndex}">⚙️ تعديل</button>\n          <button class="btn-action btn-add-credits" data-user-action="add" data-row="${rowIndex}">+10</button>\n          ${rem === 0 && u.plan ? `<button class="btn-action btn-reset-user" data-user-action="reset" data-row="${rowIndex}">إعادة تعيين</button>` : ""}\n        </div></td>\n      </tr>`;
+            return `<tr>\n        <td><span class="email-cell">${esc(u.account_email || u.email || "")}</span></td>\n        <td>${u.plan ? planBadge(u.plan, pd ? pd.label : u.plan) : '<span class="plan-badge plan-none">بدون خطة</span>'}</td>\n        <td style="color:var(--gold2);font-weight:700;">${ttl || "—"}</td>\n        <td style="color:var(--warn);font-weight:700;">${pd ? used : "—"}</td>\n        <td class="credits-num ${numCls}" style="font-size:0.88rem;">${pd ? rem : "—"}</td>\n        <td>\n          ${pd ? `<div class="credits-cell">\n            <div class="credits-bar"><div class="credits-fill ${barCls}" style="width:${pct}%"></div></div>\n            <span class="credits-num ${numCls}" style="font-size:0.78rem;">${pct}%</span>\n          </div>` : "—"}\n        </td>\n        <td><div class="actions">\n          <button class="btn-action btn-edit-user" data-user-action="edit" data-row="${rowIndex}"><i class="fa-solid fa-gear" aria-hidden="true"></i> تعديل</button>\n          <button class="btn-action btn-add-credits" data-user-action="add" data-row="${rowIndex}">+10</button>\n          ${rem === 0 && u.plan ? `<button class="btn-action btn-reset-user" data-user-action="reset" data-row="${rowIndex}">إعادة تعيين</button>` : ""}\n        </div></td>\n      </tr>`;
         }).join("");
     }
     renderPagination("users", total, pages, usersPage, p => {
@@ -399,13 +399,13 @@ function openOrderModal(o) {
     if (o.status === "pending") {
         const b = document.createElement("button");
         b.className = "btn-modal btn-modal-paid";
-        b.textContent = "✓ تأكيد الدفع";
+        b.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i> تأكيد الدفع';
         b.onclick = () => markPaid(o.id);
         acts.appendChild(b);
     }
     const bWa = document.createElement("button");
     bWa.className = "btn-modal btn-modal-wa";
-    bWa.textContent = "💬 واتساب";
+    bWa.innerHTML = '<i class="fa-brands fa-whatsapp" aria-hidden="true"></i> واتساب';
     bWa.onclick = () => sendWa(o);
     acts.appendChild(bWa);
     if (o.status !== "cancelled") {
@@ -490,7 +490,8 @@ function renderPagination(id, total, pages, current, onPage) {
     btnsEl.innerHTML = "";
     const prev = document.createElement("button");
     prev.className = "btn-page";
-    prev.textContent = "→";
+    prev.innerHTML = '<i class="fa-solid fa-arrow-right" aria-hidden="true"></i>';
+    prev.setAttribute("aria-label", "الصفحة السابقة");
     prev.disabled = current === 1;
     prev.onclick = () => onPage(current - 1);
     btnsEl.appendChild(prev);
@@ -508,7 +509,8 @@ function renderPagination(id, total, pages, current, onPage) {
     }
     const next = document.createElement("button");
     next.className = "btn-page";
-    next.textContent = "←";
+    next.innerHTML = '<i class="fa-solid fa-arrow-left" aria-hidden="true"></i>';
+    next.setAttribute("aria-label", "الصفحة التالية");
     next.disabled = current === pages;
     next.onclick = () => onPage(current + 1);
     btnsEl.appendChild(next);
@@ -518,7 +520,7 @@ function exportOrdersCSV() {
     const h = [ "رقم الطلب", "الاسم", "البريد", "الخطة", "المبلغ", "المقارنات", "الحالة", "التاريخ" ];
     const rows = filteredOrders.map(o => [ o.id, o.name, o.account_email || o.email || "", o.label, o.price, o.comparisons, o.status, o.created_at ? new Date(o.created_at).toLocaleString("ar-EG") : "" ]);
     dlCSV([ h, ...rows ], `orders_${(new Date).toISOString().slice(0, 10)}.csv`);
-    showToast("📥 تم تصدير الطلبات");
+    showToast("تم تصدير الطلبات");
 }
 
 function exportUsersCSV() {
@@ -529,7 +531,7 @@ function exportUsersCSV() {
         return [ u.account_email || u.email || u.user_id, pd ? pd.label : "—", ttl, Math.max(0, ttl - (u.remaining || 0)), u.remaining || 0 ];
     });
     dlCSV([ h, ...rows ], `users_${(new Date).toISOString().slice(0, 10)}.csv`);
-    showToast("📥 تم تصدير المستخدمين");
+    showToast("تم تصدير المستخدمين");
 }
 
 function csvCell(value) {
@@ -551,7 +553,9 @@ function dlCSV(rows, fname) {
 
 function showToast(msg, isError = false, type = "") {
     const t = document.getElementById("toast");
-    t.textContent = msg;
+    const icon = t.querySelector(".toast-icon");
+    icon.className = "fa-solid toast-icon " + (isError ? "fa-triangle-exclamation" : "fa-circle-check");
+    t.querySelector(".toast-message").textContent = msg;
     t.className = "toast" + (isError ? " error" : type === "info" ? " info" : "");
     t.classList.add("show");
     setTimeout(() => t.classList.remove("show"), 3e3);

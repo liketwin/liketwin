@@ -532,7 +532,9 @@ function setLoading(on) {
 
 function showToast(msg, isError = false, duration = 2800) {
     const t = document.getElementById("toast");
-    t.textContent = msg;
+    const icon = t.querySelector(".toast-icon");
+    icon.className = "fa-solid toast-icon " + (isError ? "fa-triangle-exclamation" : "fa-circle-check");
+    t.querySelector(".toast-message").textContent = msg;
     t.classList.toggle("error", isError);
     t.classList.add("show");
     setTimeout(() => t.classList.remove("show"), duration);
@@ -602,7 +604,7 @@ async function handleSubmit() {
     const userId = getUserId();
     const name = getUserName();
     if (!userId) {
-        showToast("⚠️ يجب تسجيل الدخول أولاً", true, 4e3);
+        showToast("يجب تسجيل الدخول أولاً", true, 4e3);
         return;
     }
     const planKey = selectedPlanKey;
@@ -660,12 +662,12 @@ function showOrderCreated(order) {
     document.getElementById("msgOrderId").textContent = order.order_id;
     const msg = encodeURIComponent(`السلام عليكم،\nأريد الاشتراك في خطة ${order.label}\nالمبلغ: ${order.price} $ — ${order.comparisons} مقارنة صوتية\n${msgLabel}: ${order.email}\nرقم الطلب: ${order.order_id}`);
     document.getElementById("btnWhatsApp").href = `https://wa.me/${PHONE}?text=${msg}`;
-    showToast("✅ تم إنشاء طلبك بنجاح!");
+    showToast("تم إنشاء طلبك بنجاح!");
 }
 
 function copyOrderId() {
     if (!currentOrderId) return;
-    navigator.clipboard.writeText(currentOrderId).then(() => showToast("✅ تم نسخ رقم الطلب"));
+    navigator.clipboard.writeText(currentOrderId).then(() => showToast("تم نسخ رقم الطلب"));
 }
 
 function resetForm() {
