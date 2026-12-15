@@ -1,5 +1,6 @@
 const PLAN_DISPLAY = {
-    free: {label: "المجاني", price: 0, comparisons: 5, cls: "starter"},
+    legacy: {label: "رصيد مدفوع سابق", comparisons: 0, cls: "starter"},
+    free: {label: "مجاني · أقرب 3 من 30 قارئًا", price: 0, comparisons: 1, cls: "starter"},
     mini: {
         label: "Mini",
         price: 2,
@@ -176,7 +177,7 @@ function renderDashboard(userData) {
     let pillHtml = "";
     if (remaining <= 0) {
         pillHtml = `<div class="status-pill inactive"><span class="pill-dot"></span>نفدت المحاولات</div>`;
-    } else if (remaining <= Math.ceil(total * .2)) {
+    } else if (plan !== "free" && remaining <= Math.ceil(total * .2)) {
         pillHtml = `<div class="status-pill low"><span class="pill-dot"></span>محاولات قليلة</div>`;
     } else {
         pillHtml = `<div class="status-pill active"><span class="pill-dot"></span>نشط</div>`;
@@ -184,7 +185,11 @@ function renderDashboard(userData) {
     document.getElementById("statusPill").innerHTML = pillHtml;
     const alertEl = document.getElementById("alertBanner");
     alertEl.textContent = "";
-    if (remaining <= 0) {
+    if (userData.trial_notice) {
+        alertEl.style.display = "flex";
+        alertEl.className = "alert-banner low-credits";
+        alertEl.textContent = userData.trial_notice;
+    } else if (remaining <= 0) {
         alertEl.style.display = "flex";
         alertEl.className = "alert-banner no-credits";
         const icon = document.createElement("i");
@@ -193,10 +198,10 @@ function renderDashboard(userData) {
         const txt = document.createTextNode(" نفدت جميع محاولاتك. ");
         const link = document.createElement("a");
         link.href = "/pricing";
-        link.textContent = "جدّد اشتراكك";
+        link.textContent = plan === "free" ? "اختر خطة مدفوعة" : "جدّد اشتراكك";
         const end = document.createTextNode(" للاستمرار.");
         alertEl.append(icon, txt, link, end);
-    } else if (remaining <= Math.ceil(total * .2)) {
+    } else if (plan !== "free" && remaining <= Math.ceil(total * .2)) {
         alertEl.style.display = "flex";
         alertEl.className = "alert-banner low-credits";
         const safeRemaining = parseInt(remaining) || 0;

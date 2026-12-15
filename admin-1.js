@@ -5,9 +5,10 @@ const PHONE = "212701660933";
 const PAGE_SIZE = 15;
 
 const PLAN_DATA = {
+    legacy: {label: "رصيد مدفوع سابق", comparisons: 0, cls: "starter"},
     free: {
         label: "المجاني",
-        comparisons: 5,
+        comparisons: 1,
         cls: "plan-starter"
     },
     mini: {

@@ -246,6 +246,9 @@ async function checkUserStatus() {
                 localStorage.setItem("lt_auth", "in");
             } catch (e) {}
             updateSubscribeButton(data.user);
+            const notice = document.getElementById("trialNotice");
+            notice.textContent = data.user.trial_notice || "";
+            notice.hidden = !data.user.trial_notice;
             const canUpload = data.user.remaining > 0;
             window.idleLabel = canUpload ? "ارفع صوتك لمدة 20 ثانية" : "ارفع ملفاً (يتطلب اشتراك)";
             html.classList.remove("upload-ready", "upload-locked");
@@ -483,6 +486,11 @@ async function checkUploadStatus(uploadId) {
     }
 }
 
+function readerCountLabel(readers) {
+    return readers[0]?.clips?.[0]?.audio_url?.startsWith("/audio30/")
+        ? "أقرب 3 من 30" : readers.length + " قارئ";
+}
+
 function handleUploadResult(data) {
     if (!data || typeof data !== "object") {
         handleUploadFailure();
@@ -505,7 +513,7 @@ function handleUploadResult(data) {
             return;
         }
         const subMsgs = [ "يجب الاشتراك", "لا توجد خطة نشطة", "انتهت المحاولات" ];
-        const showSub = subMsgs.includes(msg);
+        const showSub = subMsgs.includes(msg) || ["free_daily_limit", "free_unavailable"].includes(data.code);
         document.getElementById("errMsg").textContent = msg;
         document.getElementById("btnSubscribeErr").style.display = showSub ? "inline-block" : "none";
         view("err");
@@ -524,10 +532,10 @@ function handleUploadResult(data) {
     const readers = data.top_readers || [];
     window.lastReaders = readers;
     document.getElementById("readersBody").innerHTML = readers.map(readerCard).join("");
-    document.getElementById("readersCount").textContent = readers.length + " قارئ";
+    document.getElementById("readersCount").textContent = readerCountLabel(readers);
     document.getElementById("shareBody").innerHTML = buildSharePanel(readers);
     document.getElementById("accordionList").innerHTML = buildAccordionList(readers);
-    document.getElementById("accordionCount").textContent = readers.length + " قارئ";
+    document.getElementById("accordionCount").textContent = readerCountLabel(readers);
     showHeadShareButtons();
     view("res");
     saveScanState({
@@ -664,10 +672,10 @@ function restoreScanState() {
     if (st.v === "res" && Array.isArray(st.readers)) {
         window.lastReaders = st.readers;
         document.getElementById("readersBody").innerHTML = st.readers.map(readerCard).join("");
-        document.getElementById("readersCount").textContent = st.readers.length + " قارئ";
+        document.getElementById("readersCount").textContent = readerCountLabel(st.readers);
         document.getElementById("shareBody").innerHTML = buildSharePanel(st.readers);
         document.getElementById("accordionList").innerHTML = buildAccordionList(st.readers);
-        document.getElementById("accordionCount").textContent = st.readers.length + " قارئ";
+        document.getElementById("accordionCount").textContent = readerCountLabel(st.readers);
         showHeadShareButtons();
         view("res");
         warmUpResultAudios();
@@ -744,7 +752,7 @@ function buildCopyText(readers) {
 function buildShareText(readers) {
     const top = readers[0];
     const others = readers.slice(1, 4).map(r => `▪ ${r.name} — ${r.percent.toFixed(1)}%`).join("\n");
-    return `🎧 طلع أقرب قارئ يشبه صوتي هو ${top.name} بنسبة ${top.percent.toFixed(1)}% 😳\n\nوهذه باقي النتائج 👇\n\n${others}\n\nالموقع يحلل صوتك ويقارنه مع أكثر من 500 قارئ 🔥\n\nاكتشف القارئ الأقرب لك:\nhttps://liketwin.com`;
+    return `🎧 طلع أقرب قارئ يشبه صوتي هو ${top.name} بنسبة ${top.percent.toFixed(1)}% 😳\n\nوهذه باقي النتائج 👇\n\n${others}\n\nجرّب المقارنة مع 30 قارئًا مجانًا أو أكثر من 500 قارئ في الخطط المدفوعة 🔥\n\nاكتشف القارئ الأقرب لك:\nhttps://liketwin.com`;
 }
 
 function buildSharePanel(readers) {
@@ -861,14 +869,14 @@ function esc(str) {
 function safeAudioUrl(u) {
     if (!u || typeof u !== "string") return "";
     if (u.includes("..")) return "";
-    if (!/^\/audio\/[\w-]+\.(wav|mp3|m4a|mp4|aac|ogg|webm)$/i.test(u)) return "";
+    if (!/^\/audio(?:30)?\/[\w-]+\.(wav|mp3|m4a|mp4|aac|ogg|webm)$/i.test(u)) return "";
     return u;
 }
 
 function safeDownloadUrl(u) {
     if (!u || typeof u !== "string") return "";
     if (u.includes("..")) return "";
-    if (!/^\/audio_download\/[\w-]+$/i.test(u)) return "";
+    if (!/^\/audio(?:30)?_download\/[\w-]+$/i.test(u)) return "";
     return u;
 }
 

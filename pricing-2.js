@@ -25,7 +25,7 @@ const PLAN_DISPLAY = {
     free: {
         label: "المجاني",
         price: 0,
-        comparisons: 5
+        comparisons: 1
     }
 };
 
@@ -402,13 +402,14 @@ function scrollToPaySection() {
     }, 80);
 }
 
-function setFreeBtnActivated() {
+function setFreeBtnActivated(pending = true) {
     freeActivated = true;
     const freeBtn = document.getElementById("free-plan-btn");
     if (!freeBtn) return;
     freeBtn.classList.add("activated");
     freeBtn.innerHTML = '<span class="check-icon"><i class="fa-solid fa-check"></i></span> تم التفعيل';
-    freeBtn.onclick = null;
+    freeBtn.disabled = true;
+    if (!pending) freeBtn.textContent = "سبق استخدام التجربة المجانية";
 }
 
 function activateSoldOutUI() {
@@ -430,48 +431,54 @@ function hideAllSections() {
     document.getElementById("sectionFreeSuccess").classList.remove("visible");
 }
 
-function getFreePlanCacheKey(userId) {
-    return `lt_free_plan_active:${userId}`;
-}
-
-function markFreePlanActiveLocally(userId) {
-    try {
-        localStorage.setItem(getFreePlanCacheKey(userId), "1");
-    } catch (e) {}
-}
-
-function isFreePlanActiveLocally(userId) {
-    try {
-        return localStorage.getItem(getFreePlanCacheKey(userId)) === "1";
-    } catch (e) {
-        return false;
-    }
-}
-
 function revealFreeBtn() {
     const btn = document.getElementById("free-plan-btn");
     if (btn) btn.classList.remove("pending-check");
 }
 
-async function checkOwnFreePlanStatus(userId) {
-    const controller = new AbortController;
-    const timeoutId = setTimeout(() => controller.abort(), 8e3);
+async function refreshTrial() {
     try {
-        const res = await fetch(`${CONFIG.API}/check_free_plan`, {
-            credentials: "include",
-            signal: controller.signal
+        const res = await fetch(`${CONFIG.API}/pricing_status`, {
+            credentials: "include", cache: "no-store", signal: AbortSignal.timeout(8000)
         });
         if (!res.ok) return;
         const data = await res.json();
-        if (data.status === "ok" && data.active) {
-            setFreeBtnActivated();
-            markFreePlanActiveLocally(userId);
+        if (data.status !== "ok" || !Number.isInteger(data.total)) return;
+        document.getElementById("dailyLimit").textContent =
+            `${data.total} مقارنة يوميًا لجميع المستخدمين`;
+        document.getElementById("dailyCount").textContent = `${data.used} / ${data.total}`;
+        const btn = document.getElementById("free-plan-btn");
+        if (data.sold_out && (!data.user_has_free || data.pending)) {
+            activateSoldOutUI();
+            return;
         }
-    } catch {} finally {
-        clearTimeout(timeoutId);
+        document.getElementById("freePlanCard").classList.remove("sold-out");
+        document.getElementById("activeFreeState").classList.remove("hidden");
+        document.getElementById("soldOutState").classList.remove("visible");
+        if (data.paid_first && (!data.user_has_free || data.pending)) {
+            document.getElementById("dailyLimit").textContent +=
+                " · يُستخدم رصيدك المدفوع أولًا، وتبقى التجربة محفوظة حتى نفاده.";
+        }
+        if (data.user_has_free) {
+            setFreeBtnActivated(data.pending);
+        } else if (!freeActivated) {
+            btn.disabled = !data.available;
+            btn.textContent = data.available ? "ابدأ مجاناً" : "التجربة غير متاحة مؤقتًا";
+        }
+    } catch {
+        // Activation and processing always enforce limits on the server.
+    } finally {
         revealFreeBtn();
     }
 }
+
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) void refreshTrial();
+});
+setInterval(() => {
+    if (!document.hidden && document.getElementById("freePlanCard").classList.contains("sold-out"))
+        void refreshTrial();
+}, 60000);
 
 async function initPage() {
     await loadCurrentUser();
@@ -479,21 +486,14 @@ async function initPage() {
     if (!userId) {
         document.getElementById("sectionNotAuth").classList.add("visible");
         document.getElementById("userBadge").hidden = true;
-        revealFreeBtn();
     } else {
         document.getElementById("sectionNotAuth").style.display = "none";
         document.getElementById("sectionBeforeSubmit").style.display = "flex";
         document.getElementById("userBadge").hidden = false;
         document.getElementById("badgeEmail").textContent = getDisplayLabel();
         document.getElementById("summaryEmail").textContent = getDisplayLabel();
-        if (isFreePlanActiveLocally(userId)) {
-            setFreeBtnActivated();
-            revealFreeBtn();
-            checkOwnFreePlanStatus(userId);
-        } else {
-            checkOwnFreePlanStatus(userId);
-        }
     }
+    void refreshTrial();
     updateSummary();
     if (userId) renderPayPalButtons();
 }
@@ -570,16 +570,10 @@ async function submitFreeOrder() {
             })
         });
         const data = await res.json();
-        if (res.status === 403 && data.message === "انتهت العروض المجانية") {
-            activateSoldOutUI();
-            hideAllSections();
-            const userId = getUserId();
-            if (!userId) {
-                document.getElementById("sectionNotAuth").classList.add("visible");
-            } else {
-                document.getElementById("sectionBeforeSubmit").style.display = "flex";
-            }
-            scrollToPaySection();
+        if (data.code?.startsWith("free_")) {
+            resetForm();
+            showToast(data.message, true, 5500);
+            void refreshTrial();
             return;
         }
         if (data.status !== "ok") {
@@ -587,7 +581,7 @@ async function submitFreeOrder() {
         }
         document.getElementById("sectionFreeSuccess").classList.add("visible");
         setFreeBtnActivated();
-        markFreePlanActiveLocally(getUserId());
+        void refreshTrial();
         showToast("تم تفعيل خطتك المجانية!");
         scrollToPaySection();
     } catch (err) {
